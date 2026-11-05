@@ -12,7 +12,7 @@ FidgetSense should feel like a well-made measuring tool on a desk, not a health 
 - **Ink** for text, **muted** for labels and supporting text.
 - **Pine** is the single accent: primary actions, connection state and the selected tab.
 - **Notice** amber is for problems only.
-- Stress colours aren't defined yet. Add them with ticket 4, and pair them with an icon and text.
+- **Relaxed** is blue and **Stressed** is orange, chosen as a colour-blind-safe pair. Always pair them with an icon and text, or a legend in charts.
 
 ## Type
 

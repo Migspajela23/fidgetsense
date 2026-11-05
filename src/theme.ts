@@ -10,6 +10,10 @@ export const colors = {
   scrim: 'rgba(28, 35, 33, 0.6)',
   noticeText: '#7A4E00',
   noticeTint: '#F6E9CC',
+  // Validated as a pair for colour-blind separation. Change them together.
+  relaxed: '#2B6CA3',
+  stressed: '#C8601A',
+  calibrating: '#B9B5A8',
 };
 
 /** Each weight is its own family, so don't pair these with `fontWeight`. */

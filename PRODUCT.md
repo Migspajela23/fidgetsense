@@ -35,7 +35,7 @@ It is an undergraduate Computer Engineering thesis project at Lyceum of the Phil
 
 - **Honest about certainty.** Never make a reading look more precise or more clinical than the method behind it.
 - **Never rely on colour alone.** Stress state always has an icon and text as well.
-- **Show absence plainly.** Use "—" when a value is undefined, and "No sessions yet." rather than sample data.
+- **Show absence plainly.** Use "—" when a value is undefined. Log and Export currently show sample data, always tagged "Sample data". Real sessions replace it in ticket 3, with "No sessions yet." as the empty state.
 - **Clinical in appearance, calm in use.** No emoji, and nothing that competes with the readings.
 - **The Figma Make project is the wireframe.** It sets structure, not the visual design, which is in `DESIGN.md`.
 

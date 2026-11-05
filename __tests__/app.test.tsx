@@ -33,7 +33,11 @@ describe('app shell', () => {
 
     await fireEvent.press(await tab('Log'));
 
-    expect(await screen.findByText(/completed monitoring sessions/)).toBeTruthy();
+    expect(await screen.findByText('Session history')).toBeTruthy();
+    expect(screen.getByText('Sample data')).toBeTruthy();
+    expect(screen.getByLabelText('Sessions: 6 recorded')).toBeTruthy();
+    expect(screen.getByLabelText('Time Relaxed: 61% across sessions')).toBeTruthy();
+    expect(screen.getByText('Nov 5, 2026 · 2:30 PM')).toBeTruthy();
     expect(screen).toHavePathname('/sessions');
   });
 
@@ -42,7 +46,12 @@ describe('app shell', () => {
 
     await fireEvent.press(await tab('Export'));
 
-    expect(await screen.findByText(/session report/)).toBeTruthy();
+    expect(await screen.findByText('Sample data')).toBeTruthy();
+    expect(screen.getByText('S-0006')).toBeTruthy();
+    expect(screen.getByText('Device K7QX')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Share report' })).toBeTruthy();
+    expect(screen.getByText('Stress timeline')).toBeTruthy();
+    expect(screen.getByText('Click frequency')).toBeTruthy();
     expect(screen).toHavePathname('/share');
   });
 
