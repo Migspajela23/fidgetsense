@@ -1,38 +1,39 @@
-import { StyleSheet, Text, View } from 'react-native';
+import type Ionicons from '@expo/vector-icons/Ionicons';
+import type { ComponentProps } from 'react';
+import { ScrollView, StyleSheet, Text } from 'react-native';
+
+import { colors } from '@/theme';
+
+import { BandCard } from './BandCard';
 
 type Props = {
+  icon: ComponentProps<typeof Ionicons>['name'];
   title: string;
+  subtitle: string;
   description: string;
 };
 
 /** Placeholder body for a screen whose real content arrives in a later ticket. */
-export function ScreenStub({ title, description }: Props) {
+export function ScreenStub({ icon, title, subtitle, description }: Props) {
   return (
-    <View style={styles.container}>
-      <Text style={styles.title} accessibilityRole="header">
-        {title}
-      </Text>
-      <Text style={styles.description}>{description}</Text>
-    </View>
+    <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
+      <BandCard tone="navy" icon={icon} title={title} subtitle={subtitle}>
+        <Text style={styles.description}>{description}</Text>
+      </BandCard>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  screen: {
     flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 24,
-    backgroundColor: '#fff',
+    backgroundColor: colors.slate50,
   },
-  title: {
-    fontSize: 22,
-    fontWeight: '600',
-    marginBottom: 8,
+  content: {
+    padding: 16,
   },
   description: {
-    fontSize: 15,
-    color: '#555',
-    textAlign: 'center',
+    fontSize: 14,
+    color: colors.slate500,
   },
 });

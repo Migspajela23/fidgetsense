@@ -13,7 +13,7 @@ async function connectScripted() {
   const source = createScriptedDataSource();
   await renderApp(source);
   await pressDevice(scriptedDevice.name);
-  await screen.findByText(`Connected to ${scriptedDevice.name}`);
+  await screen.findByLabelText(`Connected to ${scriptedDevice.name}`);
   return source;
 }
 
@@ -58,15 +58,15 @@ describe('Monitor readings', () => {
 
     await act(async () => source.emitEpoch({ epochSeq: 1, meanCF: 1.2, meanIPI_ms: 812.4 }));
 
-    expect(screen.getByText('72 clicks/min')).toBeTruthy();
-    expect(screen.getByText('812 ms')).toBeTruthy();
+    expect(screen.getByLabelText('Frequency: 72 clicks/min')).toBeTruthy();
+    expect(screen.getByLabelText('Interval: 0.81s avg IPI')).toBeTruthy();
     expect(screen.getByLabelText('Total clicks: 6')).toBeTruthy();
     expect(screen.queryByText('Waiting for the first reading…')).toBeNull();
 
     await act(async () => source.emitEpoch({ epochSeq: 2, meanCF: 2, meanIPI_ms: 500 }));
 
-    expect(screen.getByText('120 clicks/min')).toBeTruthy();
-    expect(screen.getByText('500 ms')).toBeTruthy();
+    expect(screen.getByLabelText('Frequency: 120 clicks/min')).toBeTruthy();
+    expect(screen.getByLabelText('Interval: 0.50s avg IPI')).toBeTruthy();
     expect(screen.getByLabelText('Total clicks: 16')).toBeTruthy();
   });
 
@@ -77,7 +77,7 @@ describe('Monitor readings', () => {
       source.emitEpoch({ meanCF: 0.2, meanIPI_ms: NaN, ipiSD_ms: NaN, ipiCV: NaN }),
     );
 
-    expect(screen.getByText('12 clicks/min')).toBeTruthy();
+    expect(screen.getByLabelText('Frequency: 12 clicks/min')).toBeTruthy();
     expect(screen.getByText('—')).toBeTruthy();
     expect(screen.queryByText(/NaN/)).toBeNull();
   });
@@ -98,7 +98,7 @@ describe('Monitor readings', () => {
 
     await pressDevice(scriptedDevice.name);
 
-    await screen.findByText(`Connected to ${scriptedDevice.name}`);
+    await screen.findByLabelText(`Connected to ${scriptedDevice.name}`);
     expect(screen.getByLabelText('Total clicks: 0')).toBeTruthy();
   });
 });
@@ -108,7 +108,7 @@ describe('simulated device', () => {
     const clock = createManualClock();
     await renderApp(createSimulatedDevice(clock));
     await pressDevice(/FidgetSense/);
-    await screen.findByText(/^Connected to/);
+    await screen.findByLabelText(/^Connected to/);
     return (ms: number) => act(async () => clock.advance(ms));
   }
 
@@ -119,8 +119,8 @@ describe('simulated device', () => {
     expect(screen.getByText('Waiting for the first reading…')).toBeTruthy();
 
     await advance(1);
-    expect(screen.getByText(/^\d+ clicks\/min$/)).toBeTruthy();
-    expect(screen.getByText(/^\d+ ms$/)).toBeTruthy();
+    expect(screen.getByLabelText(/^Frequency: \d+ clicks\/min$/)).toBeTruthy();
+    expect(screen.getByLabelText(/^Interval: \d\.\d\ds avg IPI$/)).toBeTruthy();
   });
 
   it('includes an epoch too quiet to have an IPI', async () => {
@@ -135,14 +135,14 @@ describe('simulated device', () => {
     const advance = await connectSimulated();
 
     await advance(175_000);
-    expect(screen.getByText(/^Connected to/)).toBeTruthy();
+    expect(screen.getByLabelText(/^Connected to/)).toBeTruthy();
 
     await advance(5_000);
     expect(await screen.findByText(/disconnected/)).toBeTruthy();
 
     await pressDevice(/FidgetSense/);
-    await screen.findByText(/^Connected to/);
+    await screen.findByLabelText(/^Connected to/);
     await advance(400_000);
-    expect(screen.getByText(/^Connected to/)).toBeTruthy();
+    expect(screen.getByLabelText(/^Connected to/)).toBeTruthy();
   });
 });

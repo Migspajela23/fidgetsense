@@ -1,6 +1,6 @@
 import { fireEvent, screen } from 'expo-router/testing-library';
 
-import { renderApp } from '../test-support/renderApp';
+import { acceptDisclaimer, renderApp, renderAppAtLaunch } from '../test-support/renderApp';
 import { createScriptedDataSource } from '../test-support/scriptedDataSource';
 
 // Seam 1: render the real app (src/app) and assert only what a user sees.
@@ -8,29 +8,39 @@ import { createScriptedDataSource } from '../test-support/scriptedDataSource';
 const tab = (name: string) => screen.findByRole('button', { name: new RegExp(`^${name}, tab`) });
 
 describe('app shell', () => {
-  it('opens on Connect and offers Monitor, Sessions and Share tabs', async () => {
+  it('shows the non-diagnostic notice on launch until it is accepted', async () => {
+    await renderAppAtLaunch(createScriptedDataSource());
+
+    expect(await screen.findByText('NOT a medical diagnostic device')).toBeTruthy();
+
+    await acceptDisclaimer();
+
+    expect(screen.queryByText('NOT a medical diagnostic device')).toBeNull();
+  });
+
+  it('opens on Connect and offers Live, Log and Export tabs', async () => {
     await renderApp(createScriptedDataSource());
 
     expect(await screen.findByText('Pair FidgetSense in Bluetooth settings first')).toBeTruthy();
     expect(screen).toHavePathname('/connect');
-    expect(await tab('Monitor')).toBeTruthy();
-    expect(await tab('Sessions')).toBeTruthy();
-    expect(await tab('Share')).toBeTruthy();
+    expect(await tab('Live')).toBeTruthy();
+    expect(await tab('Log')).toBeTruthy();
+    expect(await tab('Export')).toBeTruthy();
   });
 
-  it('switches to Sessions when its tab is pressed', async () => {
+  it('switches to Sessions when the Log tab is pressed', async () => {
     await renderApp(createScriptedDataSource());
 
-    await fireEvent.press(await tab('Sessions'));
+    await fireEvent.press(await tab('Log'));
 
     expect(await screen.findByText(/completed monitoring sessions/)).toBeTruthy();
     expect(screen).toHavePathname('/sessions');
   });
 
-  it('switches to Share when its tab is pressed', async () => {
+  it('switches to Share when the Export tab is pressed', async () => {
     await renderApp(createScriptedDataSource());
 
-    await fireEvent.press(await tab('Share'));
+    await fireEvent.press(await tab('Export'));
 
     expect(await screen.findByText(/session report/)).toBeTruthy();
     expect(screen).toHavePathname('/share');
@@ -38,9 +48,9 @@ describe('app shell', () => {
 
   it('keeps Monitor on Connect until a device is connected', async () => {
     await renderApp(createScriptedDataSource());
-    await fireEvent.press(await tab('Sessions'));
+    await fireEvent.press(await tab('Log'));
 
-    await fireEvent.press(await tab('Monitor'));
+    await fireEvent.press(await tab('Live'));
 
     expect(await screen.findByText('Paired devices')).toBeTruthy();
     expect(screen).toHavePathname('/connect');
