@@ -1,25 +1,26 @@
-import type Ionicons from '@expo/vector-icons/Ionicons';
-import type { ComponentProps } from 'react';
 import { ScrollView, StyleSheet, Text } from 'react-native';
 
-import { colors } from '@/theme';
+import { colors, fonts } from '@/theme';
 
-import { BandCard } from './BandCard';
+import { Panel } from './Panel';
 
 type Props = {
-  icon: ComponentProps<typeof Ionicons>['name'];
   title: string;
   subtitle: string;
   description: string;
 };
 
 /** Placeholder body for a screen whose real content arrives in a later ticket. */
-export function ScreenStub({ icon, title, subtitle, description }: Props) {
+export function ScreenStub({ title, subtitle, description }: Props) {
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
-      <BandCard tone="navy" icon={icon} title={title} subtitle={subtitle}>
+      <Text style={styles.title} accessibilityRole="header">
+        {title}
+      </Text>
+      <Text style={styles.subtitle}>{subtitle}</Text>
+      <Panel style={styles.panel}>
         <Text style={styles.description}>{description}</Text>
-      </BandCard>
+      </Panel>
     </ScrollView>
   );
 }
@@ -27,13 +28,30 @@ export function ScreenStub({ icon, title, subtitle, description }: Props) {
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: colors.slate50,
+    backgroundColor: colors.paper,
   },
   content: {
+    padding: 20,
+  },
+  title: {
+    fontFamily: fonts.semibold,
+    fontSize: 24,
+    color: colors.ink,
+  },
+  subtitle: {
+    marginTop: 2,
+    fontFamily: fonts.regular,
+    fontSize: 15,
+    color: colors.muted,
+  },
+  panel: {
+    marginTop: 20,
     padding: 16,
   },
   description: {
-    fontSize: 14,
-    color: colors.slate500,
+    fontFamily: fonts.regular,
+    fontSize: 15,
+    lineHeight: 22,
+    color: colors.muted,
   },
 });

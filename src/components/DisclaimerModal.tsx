@@ -1,7 +1,6 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { colors, radius, shadow } from '@/theme';
+import { colors, fonts, radius } from '@/theme';
 
 const points = [
   'NOT a medical diagnostic device',
@@ -18,44 +17,31 @@ type Props = {
 export function DisclaimerModal({ visible, onAccept }: Props) {
   return (
     <Modal visible={visible} transparent animationType="fade">
-      <View style={styles.backdrop}>
+      <View style={styles.scrim}>
         <View style={styles.dialog}>
-          <View style={styles.heading}>
-            <View style={styles.headingTile}>
-              <Ionicons name="warning-outline" size={28} color={colors.white} />
-            </View>
-            <View>
-              <Text style={styles.title} accessibilityRole="header">
-                Important Notice
-              </Text>
-              <Text style={styles.subtitle}>Please Read Carefully</Text>
-            </View>
+          <Text style={styles.title} accessibilityRole="header">
+            Important notice
+          </Text>
+          <Text style={styles.intro}>
+            FidgetSense is for research and informational purposes only.
+          </Text>
+
+          <View style={styles.points}>
+            {points.map((point) => (
+              <View key={point} style={styles.point}>
+                <View style={styles.bullet} />
+                <Text style={styles.pointText}>{point}</Text>
+              </View>
+            ))}
           </View>
 
-          <View style={styles.body}>
-            <View style={styles.notice}>
-              <Text style={styles.intro}>
-                <Text style={styles.strong}>FidgetSense</Text> is for research and informational
-                purposes only.
-              </Text>
-              {points.map((point) => (
-                <View key={point} style={styles.point}>
-                  <View style={styles.pointTile}>
-                    <Ionicons name="warning-outline" size={12} color={colors.white} />
-                  </View>
-                  <Text style={styles.pointText}>{point}</Text>
-                </View>
-              ))}
-            </View>
-
-            <Pressable
-              style={styles.accept}
-              accessibilityRole="button"
-              accessibilityLabel="I Understand & Accept"
-              onPress={onAccept}>
-              <Text style={styles.acceptText}>I Understand & Accept</Text>
-            </Pressable>
-          </View>
+          <Pressable
+            style={({ pressed }) => [styles.accept, pressed && styles.acceptPressed]}
+            accessibilityRole="button"
+            accessibilityLabel="I understand & accept"
+            onPress={onAccept}>
+            <Text style={styles.acceptText}>I understand & accept</Text>
+          </Pressable>
         </View>
       </View>
     </Modal>
@@ -63,103 +49,68 @@ export function DisclaimerModal({ visible, onAccept }: Props) {
 }
 
 const styles = StyleSheet.create({
-  backdrop: {
+  scrim: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    padding: 16,
-    backgroundColor: 'rgba(0, 0, 0, 0.7)',
+    padding: 20,
+    backgroundColor: colors.scrim,
   },
   dialog: {
-    ...shadow.md,
-    overflow: 'hidden',
     width: '100%',
-    maxWidth: 384,
-    borderWidth: 2,
-    borderColor: colors.slate200,
-    borderRadius: radius.card,
-    backgroundColor: colors.white,
-  },
-  heading: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    padding: 20,
-    backgroundColor: colors.slate900,
-  },
-  headingTile: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    width: 48,
-    height: 48,
-    borderRadius: radius.tile,
-    backgroundColor: colors.amber500,
+    maxWidth: 400,
+    padding: 24,
+    borderRadius: radius.panel,
+    backgroundColor: colors.surface,
   },
   title: {
-    fontSize: 18,
-    fontWeight: '700',
-    letterSpacing: 0.45,
-    textTransform: 'uppercase',
-    color: colors.white,
-  },
-  subtitle: {
-    fontSize: 12,
-    letterSpacing: 0.3,
-    color: colors.slate400,
-  },
-  body: {
-    padding: 20,
-    gap: 20,
-  },
-  notice: {
-    gap: 10,
-    padding: 16,
-    borderWidth: 2,
-    borderColor: colors.amber300,
-    borderRadius: radius.tile,
-    backgroundColor: colors.amber50,
+    fontFamily: fonts.semibold,
+    fontSize: 22,
+    color: colors.ink,
   },
   intro: {
-    marginBottom: 2,
-    fontSize: 12,
-    lineHeight: 19,
-    fontWeight: '500',
-    color: colors.slate900,
+    marginTop: 8,
+    fontFamily: fonts.regular,
+    fontSize: 16,
+    lineHeight: 23,
+    color: colors.ink,
   },
-  strong: {
-    fontWeight: '700',
+  points: {
+    gap: 10,
+    marginTop: 18,
+    marginBottom: 24,
   },
   point: {
     flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: 8,
+    gap: 10,
   },
-  pointTile: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    width: 20,
-    height: 20,
-    borderRadius: 4,
-    backgroundColor: colors.amber500,
+  bullet: {
+    width: 5,
+    height: 5,
+    marginTop: 8,
+    borderRadius: 3,
+    backgroundColor: colors.pine,
   },
   pointText: {
     flex: 1,
-    fontSize: 12,
-    lineHeight: 18,
-    color: colors.slate700,
+    fontFamily: fonts.regular,
+    fontSize: 15,
+    lineHeight: 21,
+    color: colors.muted,
   },
   accept: {
-    ...shadow.md,
     alignItems: 'center',
-    paddingVertical: 12,
-    borderRadius: radius.tile,
-    backgroundColor: colors.teal600,
+    justifyContent: 'center',
+    minHeight: 50,
+    borderRadius: radius.control,
+    backgroundColor: colors.pine,
+  },
+  acceptPressed: {
+    backgroundColor: colors.pinePressed,
   },
   acceptText: {
-    fontSize: 14,
-    fontWeight: '700',
-    letterSpacing: 0.35,
-    textTransform: 'uppercase',
-    color: colors.white,
+    fontFamily: fonts.semibold,
+    fontSize: 16,
+    color: colors.onPine,
   },
 });

@@ -1,35 +1,27 @@
-/** Values taken from the Tailwind classes in the Figma Make code. */
 export const colors = {
-  teal400: '#2DD4BF',
-  teal500: '#14B8A6',
-  teal600: '#0D9488',
-  teal50: '#F0FDFA',
-  teal200: '#99F6E4',
-  emerald500: '#10B981',
-  emerald600: '#059669',
-  slate50: '#F8FAFC',
-  slate200: '#E2E8F0',
-  slate400: '#94A3B8',
-  slate500: '#64748B',
-  slate600: '#475569',
-  slate700: '#334155',
-  slate900: '#0F172A',
-  white: '#FFFFFF',
-  amber50: '#FFFBEB',
-  amber300: '#FCD34D',
-  amber500: '#F59E0B',
-  amber800: '#92400E',
+  paper: '#F5F3EC',
+  surface: '#FFFDF8',
+  ink: '#1C2321',
+  muted: '#5B6662',
+  line: '#DEDACE',
+  pine: '#1F5C4D',
+  pinePressed: '#174638',
+  onPine: '#FFFDF8',
+  scrim: 'rgba(28, 35, 33, 0.6)',
+  noticeText: '#7A4E00',
+  noticeTint: '#F6E9CC',
 };
 
-/** The design's teal-to-emerald gradient. */
-export const brandGradient = [colors.teal500, colors.emerald600] as const;
+/** Each weight is its own family, so don't pair these with `fontWeight`. */
+export const fonts = {
+  regular: 'IBMPlexSans_400Regular',
+  medium: 'IBMPlexSans_500Medium',
+  semibold: 'IBMPlexSans_600SemiBold',
+  /** Readings only: equal-width digits stop numbers jumping as they update. */
+  numeric: 'IBMPlexMono_500Medium',
+};
 
 export const radius = {
-  card: 12,
-  tile: 8,
-};
-
-export const shadow = {
-  sm: { boxShadow: '0 1px 2px 0 rgba(0, 0, 0, 0.05)' },
-  md: { boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1)' },
+  panel: 14,
+  control: 10,
 };

@@ -1,11 +1,10 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
 import { Redirect } from 'expo-router';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { BandCard } from '@/components/BandCard';
+import { Panel } from '@/components/Panel';
 import { NO_READING, Reading } from '@/components/Reading';
 import { useDevice } from '@/data/DeviceProvider';
-import { colors } from '@/theme';
+import { colors, fonts } from '@/theme';
 
 export default function MonitorScreen() {
   const { status, device, latestEpoch, totalClicks } = useDevice();
@@ -20,37 +19,22 @@ export default function MonitorScreen() {
 
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
-      <BandCard
-        tone="live"
-        title="Live monitoring"
-        accessory={
-          <View style={styles.pill} accessible accessibilityLabel={`Connected to ${device?.name}`}>
-            <Ionicons name="bluetooth" size={14} color={colors.white} />
-            <Text style={styles.pillText}>Connected</Text>
-          </View>
-        }>
-        <View style={styles.total} accessible accessibilityLabel={`Total clicks: ${totalClicks}`}>
-          <Text style={styles.totalValue}>{totalClicks}</Text>
-          <Text style={styles.totalLabel}>TOTAL CLICKS</Text>
-        </View>
-        {!latestEpoch && <Text style={styles.hint}>Waiting for the first reading…</Text>}
-      </BandCard>
+      <View style={styles.status} accessible accessibilityLabel={`Connected to ${device?.name}`}>
+        <View style={styles.statusDot} />
+        <Text style={styles.statusText} numberOfLines={1}>
+          {`Connected · ${device?.name}`}
+        </Text>
+      </View>
+
+      <Panel style={styles.hero} accessible accessibilityLabel={`Total clicks: ${totalClicks}`}>
+        <Text style={styles.heroLabel}>Total clicks</Text>
+        <Text style={styles.heroValue}>{totalClicks}</Text>
+      </Panel>
+      {!latestEpoch && <Text style={styles.hint}>Waiting for the first reading…</Text>}
 
       <View style={styles.readings}>
-        <Reading
-          icon="flash-outline"
-          tileColor={colors.teal500}
-          label="Frequency"
-          value={clicksPerMinute}
-          unit="clicks/min"
-        />
-        <Reading
-          icon="timer-outline"
-          tileColor={colors.emerald500}
-          label="Interval"
-          value={averageIPI}
-          unit="avg IPI"
-        />
+        <Reading label="Frequency" value={clicksPerMinute} unit="clicks/min" />
+        <Reading label="Interval" value={averageIPI} unit="avg IPI" />
       </View>
     </ScrollView>
   );
@@ -59,46 +43,51 @@ export default function MonitorScreen() {
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: colors.slate50,
+    backgroundColor: colors.paper,
   },
   content: {
-    padding: 16,
-    gap: 16,
+    gap: 12,
+    paddingHorizontal: 20,
+    paddingTop: 8,
+    paddingBottom: 20,
   },
-  pill: {
+  status: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 999,
-    backgroundColor: 'rgba(255, 255, 255, 0.2)',
+    gap: 8,
+    marginBottom: 4,
   },
-  pillText: {
-    fontSize: 12,
-    fontWeight: '500',
-    color: colors.white,
+  statusDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: colors.pine,
   },
-  total: {
-    alignItems: 'center',
-    paddingVertical: 24,
+  statusText: {
+    flexShrink: 1,
+    fontFamily: fonts.medium,
+    fontSize: 14,
+    color: colors.pine,
   },
-  totalValue: {
-    fontSize: 48,
-    fontWeight: '900',
-    color: colors.emerald500,
+  hero: {
+    padding: 20,
   },
-  totalLabel: {
-    marginTop: 4,
-    fontSize: 12,
-    fontWeight: '500',
-    letterSpacing: 0.3,
-    color: colors.slate500,
+  heroLabel: {
+    fontFamily: fonts.medium,
+    fontSize: 15,
+    color: colors.muted,
+  },
+  heroValue: {
+    marginTop: 6,
+    fontFamily: fonts.numeric,
+    fontSize: 72,
+    lineHeight: 84,
+    color: colors.ink,
   },
   hint: {
-    fontSize: 12,
-    textAlign: 'center',
-    color: colors.slate500,
+    fontFamily: fonts.regular,
+    fontSize: 14,
+    color: colors.muted,
   },
   readings: {
     flexDirection: 'row',

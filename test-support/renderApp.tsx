@@ -13,7 +13,7 @@ export function renderAppAtLaunch(source: DataSource) {
 }
 
 export const acceptDisclaimer = async () =>
-  fireEvent.press(await screen.findByRole('button', { name: 'I Understand & Accept' }));
+  fireEvent.press(await screen.findByRole('button', { name: 'I understand & accept' }));
 
 /** Renders the app and gets past the launch notice. */
 export async function renderApp(source: DataSource) {

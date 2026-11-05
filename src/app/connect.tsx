@@ -3,11 +3,11 @@ import { Redirect } from 'expo-router';
 import { use, useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { BandCard } from '@/components/BandCard';
+import { Panel } from '@/components/Panel';
 import { DataSourceContext } from '@/data/DataSourceContext';
 import type { PairedDevice } from '@/data/dataSource';
 import { useDevice } from '@/data/DeviceProvider';
-import { colors, radius, shadow } from '@/theme';
+import { colors, fonts, radius } from '@/theme';
 
 const problemText = {
   disconnected: 'FidgetSense disconnected. Connect again to continue.',
@@ -35,48 +35,53 @@ export default function ConnectScreen() {
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
       {lastProblem && (
         <View style={styles.problem}>
-          <Ionicons name="alert-circle-outline" size={20} color={colors.amber800} />
+          <Ionicons name="alert-circle-outline" size={20} color={colors.noticeText} />
           <Text style={styles.problemText}>{problemText[lastProblem]}</Text>
         </View>
       )}
 
-      <BandCard
-        tone="navy"
-        icon="bluetooth"
-        title="Connect device"
-        subtitle="Pair FidgetSense in Bluetooth settings first">
-        {/* Does nothing in the browser build. Step 2 opens Android's Bluetooth settings. */}
-        <Pressable
-          style={styles.settingsButton}
-          accessibilityRole="button"
-          accessibilityLabel="Open Bluetooth settings"
-          onPress={() => {}}>
-          <Ionicons name="bluetooth" size={16} color={colors.white} />
-          <Text style={styles.settingsButtonText}>Open Bluetooth settings</Text>
-        </Pressable>
+      <Text style={styles.title} accessibilityRole="header">
+        Connect device
+      </Text>
+      <Text style={styles.instruction}>Pair FidgetSense in Bluetooth settings first</Text>
 
-        <Text style={styles.sectionTitle} accessibilityRole="header">
-          Paired devices
-        </Text>
-        {paired?.length === 0 && <Text style={styles.hint}>No paired devices found.</Text>}
-        {paired?.map((item) => (
-          <Pressable
-            key={item.id}
-            style={styles.device}
-            accessibilityRole="button"
-            accessibilityLabel={item.name}
-            disabled={status === 'connecting'}
-            onPress={() => connect(item)}>
-            <View style={styles.deviceTile}>
-              <Ionicons name="hardware-chip-outline" size={16} color={colors.white} />
-            </View>
-            <Text style={styles.deviceName}>{item.name}</Text>
-            {status === 'connecting' && device?.id === item.id && (
-              <Text style={styles.hint}>Connecting…</Text>
-            )}
-          </Pressable>
-        ))}
-      </BandCard>
+      {/* Does nothing in the browser build. Step 2 opens Android's Bluetooth settings. */}
+      <Pressable
+        style={({ pressed }) => [styles.settingsButton, pressed && styles.settingsButtonPressed]}
+        accessibilityRole="button"
+        accessibilityLabel="Open Bluetooth settings"
+        onPress={() => {}}>
+        <Text style={styles.settingsButtonText}>Open Bluetooth settings</Text>
+      </Pressable>
+
+      <Text style={styles.sectionTitle} accessibilityRole="header">
+        Paired devices
+      </Text>
+      {paired?.length === 0 && <Text style={styles.hint}>No paired devices found.</Text>}
+      {paired && paired.length > 0 && (
+        <Panel style={styles.list}>
+          {paired.map((item, index) => (
+            <Pressable
+              key={item.id}
+              style={({ pressed }) => [
+                styles.device,
+                index > 0 && styles.deviceDivider,
+                pressed && styles.devicePressed,
+              ]}
+              accessibilityRole="button"
+              accessibilityLabel={item.name}
+              disabled={status === 'connecting'}
+              onPress={() => connect(item)}>
+              <Text style={styles.deviceName}>{item.name}</Text>
+              {status === 'connecting' && device?.id === item.id ? (
+                <Text style={styles.hint}>Connecting…</Text>
+              ) : (
+                <Ionicons name="chevron-forward" size={18} color={colors.muted} />
+              )}
+            </Pressable>
+          ))}
+        </Panel>
+      )}
     </ScrollView>
   );
 }
@@ -84,80 +89,88 @@ export default function ConnectScreen() {
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: colors.slate50,
+    backgroundColor: colors.paper,
   },
   content: {
-    padding: 16,
-    gap: 16,
+    padding: 20,
   },
   problem: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
+    marginBottom: 20,
     padding: 12,
-    borderWidth: 2,
-    borderColor: colors.amber300,
-    borderRadius: radius.tile,
-    backgroundColor: colors.amber50,
+    borderRadius: radius.control,
+    backgroundColor: colors.noticeTint,
   },
   problemText: {
     flex: 1,
-    fontSize: 12,
-    fontWeight: '500',
-    color: colors.amber800,
+    fontFamily: fonts.medium,
+    fontSize: 14,
+    lineHeight: 20,
+    color: colors.noticeText,
+  },
+  title: {
+    fontFamily: fonts.semibold,
+    fontSize: 24,
+    color: colors.ink,
+  },
+  instruction: {
+    marginTop: 4,
+    fontFamily: fonts.regular,
+    fontSize: 16,
+    lineHeight: 23,
+    color: colors.muted,
   },
   settingsButton: {
-    ...shadow.md,
-    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 8,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    borderRadius: radius.tile,
-    backgroundColor: colors.teal600,
+    minHeight: 50,
+    marginTop: 20,
+    borderRadius: radius.control,
+    backgroundColor: colors.pine,
+  },
+  settingsButtonPressed: {
+    backgroundColor: colors.pinePressed,
   },
   settingsButtonText: {
-    fontSize: 12,
-    fontWeight: '700',
-    letterSpacing: 0.3,
-    textTransform: 'uppercase',
-    color: colors.white,
+    fontFamily: fonts.semibold,
+    fontSize: 16,
+    color: colors.onPine,
   },
   sectionTitle: {
-    marginTop: 4,
-    fontSize: 10,
-    fontWeight: '700',
-    letterSpacing: 0.5,
-    textTransform: 'uppercase',
-    color: colors.slate500,
+    marginTop: 32,
+    marginBottom: 10,
+    fontFamily: fonts.medium,
+    fontSize: 15,
+    color: colors.muted,
+  },
+  list: {
+    overflow: 'hidden',
   },
   device: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    padding: 12,
-    borderWidth: 1,
-    borderColor: colors.slate200,
-    borderRadius: radius.tile,
-    backgroundColor: colors.slate50,
+    minHeight: 56,
+    paddingHorizontal: 16,
   },
-  deviceTile: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    width: 32,
-    height: 32,
-    borderRadius: radius.tile,
-    backgroundColor: colors.teal500,
+  deviceDivider: {
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: colors.line,
+  },
+  devicePressed: {
+    backgroundColor: colors.paper,
   },
   deviceName: {
     flex: 1,
-    fontSize: 14,
-    fontWeight: '700',
-    color: colors.slate900,
+    fontFamily: fonts.medium,
+    fontSize: 16,
+    color: colors.ink,
   },
   hint: {
-    fontSize: 12,
-    color: colors.slate500,
+    fontFamily: fonts.regular,
+    fontSize: 14,
+    color: colors.muted,
   },
 });
