@@ -16,7 +16,7 @@ Agreed 12 Nov 2026. The app side is built in tickets B2 and B3 (see `HANDOFF.md`
 | --- | --- |
 | Bluetooth | BLE 4.2 (ESP32-WROOM-32) |
 | Pairing | In Android Bluetooth settings, so the device must support bonding with BLE security |
-| Advertised name | `FidgetSense-XXXX`, where `XXXX` is unique per device, for example `FidgetSense-7F3A` |
+| Advertised name | `FidgetSense-XXXX`, where `XXXX` is unique per device, for example `FidgetSense-7F3A`. The suffix must **not** be derived from the Bluetooth MAC address, because reports must not identify the device. Assign it when flashing the firmware instead. |
 | Service | One custom service. UUID: **to be assigned** |
 | Characteristic | One notify characteristic in that service. UUID: **to be assigned** |
 | Platform | Android only for real Bluetooth |
@@ -50,7 +50,9 @@ One notification every 5 seconds, at the end of each epoch. 20 bytes, little-end
 ## Testing
 
 1. Unit tests on the app's 20-byte decoder, including NaN fields, gaps and restarts.
-2. nRF Connect on a second phone, advertising as `FidgetSense-TEST` and sending hand-made 20-byte values.
+2. nRF Connect on a second phone, advertising as `FidgetSense-NRF1` and sending hand-made 20-byte values.
+
+The app's simulator uses `FidgetSense-SIM1` and the automated tests use `FidgetSense-TEST`.
 3. The real ESP32.
 
 ## Not decided yet

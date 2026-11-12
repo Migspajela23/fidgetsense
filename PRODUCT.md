@@ -4,7 +4,7 @@ Durable product context for design work. Sources: `docs/HANDOFF.md` and the Figm
 
 ## What it is
 
-FidgetSense is the Android companion app for a handheld ESP32 fidget device with six mechanical keys. The device measures click frequency (CF) and inter-press interval (IPI) in 5-second epochs and sends them to the phone over BLE. The app classifies stress and shows it to the user.
+FidgetSense is the companion app, built for Android, for a handheld ESP32 fidget device with six mechanical keys. The device measures click frequency (CF) and inter-press interval (IPI) in 5-second epochs and sends them to the phone over BLE. The app classifies stress and shows it to the user.
 
 It is an undergraduate Computer Engineering thesis project at Lyceum of the Philippines University – Cavite: *Smart Tactile Fidget Device with Embedded Keystroke Dynamics Sensing*, for stress detection in adults with ADHD.
 

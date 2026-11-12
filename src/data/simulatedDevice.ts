@@ -1,7 +1,7 @@
 import type { Clock } from './clock';
 import { EPOCH_SECONDS, type DataSource, type Epoch, type PairedDevice } from './dataSource';
 
-const DEVICE: PairedDevice = { id: 'simulated-fidgetsense', name: 'FidgetSense (simulated)' };
+const DEVICE: PairedDevice = { id: 'simulated-fidgetsense', name: 'FidgetSense-SIM1' };
 
 // One run of the script, in epochs. Elevated clicking starts after the 60 s baseline,
 // and the staged disconnect comes after it so a demo always sees both.

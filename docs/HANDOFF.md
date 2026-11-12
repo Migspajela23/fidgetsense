@@ -12,7 +12,7 @@ Sources used: the manuscript `Smart-Tactile-Fidget-Device-REVISED-3-21.docx`, an
 
 | Topic | Decision |
 | --- | --- |
-| Framework | **Expo (React Native) + TypeScript**, Android only. The team knows some React from web work. Flutter, which the manuscript names, was dropped. Native Kotlin was also considered. |
+| Framework | **Expo (React Native) + TypeScript**, built for Android. iPhone is enabled only for previewing the UI in Expo Go. The team knows some React from web work. Flutter, which the manuscript names, was dropped. Native Kotlin was also considered. |
 | Stress labels | **Two labels: Relaxed / Stressed** (the manuscript had three; it needs revising) |
 | Training data collection | Over **USB serial to a laptop**: firmware "study mode" prints raw keypress timestamps plus the 5 s feature vectors, and a Python logger tags each phase. The app is **not** a data collection tool. |
 | Backend / login | None. No accounts, no cloud. A login screen was considered and rejected. |
@@ -26,7 +26,7 @@ Sources used: the manuscript `Smart-Tactile-Fidget-Device-REVISED-3-21.docx`, an
 
 ## Current scope: UI-only MVP (Step 1), for a progress check
 
-- Screens only, viewed in a **laptop browser** (`npx expo start --web`). No real BLE, no ML.
+- Screens only, viewed in a **laptop browser** (`npx expo start --web`) or on a phone in **Expo Go**. No real BLE, no ML. On the home Wi-Fi the phone can't reach the laptop; use the phone's hotspot and set `REACT_NATIVE_PACKAGER_HOSTNAME` to the laptop's Wi-Fi address.
 - A **simulated device** emits a feature vector every 5 s and includes one staged disconnect.
 - **Sample sessions for now.** Log and Export show made-up data tagged "Sample data", from `src/data/sampleSessions.ts`. Ticket 3 replaces it with real sessions, and the empty state reads "No sessions yet."
 - **No demo speed-up control.** Sessions run in real time.
@@ -56,7 +56,7 @@ Step 2 BLE payload (frozen, not yet built): one custom service, one notify chara
 | --- | --- |
 | Navigation | Expo Router, bottom tabs |
 | State | React `useState` / `useContext` (Zustand only if Context gets messy) |
-| Charts | `react-native-gifted-charts` (not installed yet) |
+| Charts | Plain React Native views for now (`src/components/SessionCharts.tsx`). `react-native-gifted-charts` is not installed; reconsider it for the live graph in ticket 5. |
 | Tests | Jest + `jest-expo` + React Native Testing Library, via `expo-router/testing-library` |
 | Step 2 | `react-native-ble-plx` + config plugin, `expo-sqlite`, `expo-print` + `expo-sharing`, `expo-keep-awake`; RF exported from scikit-learn as JSON trees and run by a small TypeScript evaluator |
 
@@ -89,19 +89,21 @@ The firmware side (Bluetooth service, bonding, payload, naming, debounce) is tra
 
 No issue tracker is configured. Publishing tickets needs `/setup-matt-pocock-skills` first.
 
-## Repo status (ticket 1 done)
+## Repo status (tickets 1–2 done)
 
-Delivered as `fidgetsense.zip`. It has git history: Expo's initial commit plus "App shell: Expo Router tabs, Jest + RNTL, web build".
+On GitHub as the private repo `Migspajela23/fidgetsense`, branch `main`.
 
 - Expo SDK 58, React Native 0.88, React 19.3, TypeScript 6, expo-router 58.
-- `src/app/_layout.tsx` (Tabs with Ionicons), `index.tsx` (Monitor), `sessions.tsx`, `share.tsx`; `src/components/ScreenStub.tsx`; `__tests__/app.test.tsx` (3 passing tests).
-- `npm test`, `npm run typecheck` and `npm run lint` all pass, and `expo export --platform web` builds.
+- Screens: Connect, Monitor (Live), Sessions (Log) and Share (Export), plus the launch notice. Log and Export show tagged sample data.
+- Structure, data shapes, requirements, design and working rules are in `ARCHITECTURE.md`, `SCHEMA.md`, `PRD.md`, `DESIGN.md` and `RULES.md`.
+- `npm test` (16 tests), `npm run typecheck` and `npm run lint` pass, and the web, Android and iOS bundles build.
 - Expo's template LICENSE was removed. `AGENTS.md` (Expo's agent guidance) and `.claude/settings.json` are kept.
 
 Gotchas found:
 
 - `renderRouter` and `fireEvent.press` are **async**, so `await` them.
-- Bottom tabs have accessibility role `button`, labelled `"<Name>, tab, n of 3"`.
+- Bottom tabs have accessibility role `button`, labelled `"<Label>, tab, n of m"`. The hidden Connect tab counts in `m`.
+- Hiding a tab with `href: null` makes a `<Redirect>` to it loop forever; hide it with `tabBarItemStyle: { display: 'none' }`.
 - TypeScript 6 doesn't load `@types/*` automatically, so tsconfig sets `"types": ["jest"]`.
 - `expo-font` and `expo-asset` must be direct dependencies, or Jest fails on vector icons.
 - On restricted networks `npx expo install` can't reach Expo's version API, so prefix it with `EXPO_OFFLINE=1`.
