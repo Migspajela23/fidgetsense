@@ -30,6 +30,8 @@ It is an undergraduate Computer Engineering thesis project at Lyceum of the Phil
 - **The current rule is provisional.** The first 60 s of a session is a baseline, then an epoch at 1.5× baseline CF or more is Stressed. The 1.5× threshold is arbitrary, and "Provisional — not a trained model" must always be shown on Monitor. A Random Forest replaces the rule later.
 - **Reports don't identify the device.** They use a random device label, not the Bluetooth MAC address.
 - **Pairing happens in Android Bluetooth settings**, not inside the app.
+- **The device measures; the app interprets.** The ESP32 sends computed epoch values over Bluetooth, as defined in `docs/ble-protocol.md`.
+- **Sessions record only while the app is open with the screen on.** Background recording is out of scope and a limitation for the paper.
 
 ## Design principles
 
@@ -42,6 +44,7 @@ It is an undergraduate Computer Engineering thesis project at Lyceum of the Phil
 ## Platform
 
 - **Shipping target:** Android phones, built with Expo (React Native) and TypeScript.
+- **iPhone:** enabled only for trying the UI in Expo Go. Real Bluetooth in Step 2 is Android only.
 - **Current review target:** laptop browser through `npx expo start --web`.
 - Screens: Connect, Monitor (tab label Live), Sessions (Log), Share (Export), plus the launch notice.
 

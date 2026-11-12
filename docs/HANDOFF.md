@@ -1,6 +1,6 @@
 # FidgetSense companion app: handoff summary
 
-Context for continuing this work in Claude Code. Written 5 Nov 2026.
+Context for continuing this work in Claude Code. Written 5 Nov 2026, updated 12 Nov 2026 with the Bluetooth plan and ticket progress.
 
 ## Project
 
@@ -17,12 +17,18 @@ Sources used: the manuscript `Smart-Tactile-Fidget-Device-REVISED-3-21.docx`, an
 | Training data collection | Over **USB serial to a laptop**: firmware "study mode" prints raw keypress timestamps plus the 5 s feature vectors, and a Python logger tags each phase. The app is **not** a data collection tool. |
 | Backend / login | None. No accounts, no cloud. A login screen was considered and rejected. |
 | Pairing (Step 2) | Through **Android Bluetooth Settings**, so the firmware must enable BLE security/bonding |
+| Bluetooth timing | Built **after tickets 3–6**, as tickets B1–B3. Tickets 3–6 stay on the simulated device. |
+| Bluetooth platform | **Android only.** iPhone is enabled only for trying the UI. |
+| Firmware | Tracked **separately** from the app tickets. The device computes the epoch values; USB study mode stays. |
+| Bluetooth protocol | Frozen in **`docs/ble-protocol.md`**: the 20-byte payload, naming, gaps, restarts and reconnecting. |
+| Recording | Only while the app is **open with the screen on**. Background recording is out of scope and a limitation for the paper. |
+| UI design | The Figma Make project is the **wireframe**. The visual design is in `DESIGN.md`. |
 
 ## Current scope: UI-only MVP (Step 1), for a progress check
 
 - Screens only, viewed in a **laptop browser** (`npx expo start --web`). No real BLE, no ML.
 - A **simulated device** emits a feature vector every 5 s and includes one staged disconnect.
-- **No seeded past sessions.** The Sessions empty state reads "No sessions yet."
+- **Sample sessions for now.** Log and Export show made-up data tagged "Sample data", from `src/data/sampleSessions.ts`. Ticket 3 replaces it with real sessions, and the empty state reads "No sessions yet."
 - **No demo speed-up control.** Sessions run in real time.
 - **Sessions are in memory only.** A page refresh clears them (the user declined local storage).
 - **Connect screen:** "Pair FidgetSense in Bluetooth settings first", an Open Bluetooth settings button (no-op on web), and a list of paired devices (simulated).
@@ -41,8 +47,8 @@ Sources used: the manuscript `Smart-Tactile-Fidget-Device-REVISED-3-21.docx`, an
 All screens read from one `DataSource` interface that emits, every 5 s:
 `{ epochSeq, meanCF (clicks/s), meanIPI_ms, ipiSD_ms, ipiCV }`
 
-Step 2 BLE payload (agreed, not yet built): one custom service, one notify characteristic, 20 bytes little-endian:
-`uint32 epoch_seq | float32 mean_CF | float32 mean_IPI_ms | float32 IPI_SD_ms | float32 IPI_CV`. IPI fields are NaN when undefined. It fits the default BLE 4.2 packet with no MTU negotiation.
+Step 2 BLE payload (frozen, not yet built): one custom service, one notify characteristic, 20 bytes little-endian:
+`uint32 epoch_seq | float32 mean_CF | float32 mean_IPI_ms | float32 IPI_SD_ms | float32 IPI_CV`. IPI fields are NaN when undefined. It fits the default BLE 4.2 packet with no MTU negotiation. The full spec, including how the app handles gaps and restarts, is in `docs/ble-protocol.md`.
 
 ## Stack
 
@@ -60,14 +66,26 @@ Note: `flutter_blue_plus` changed to a licence requiring payment for for-profit 
 
 **Seam 1 (agreed by default):** render the whole app with `renderRouter('./src/app')`, inject a **scripted data source** and a **controllable clock**, and assert only what the user sees. Optional Seam 2 is a contract test on `Classifier`, which would check the Random Forest swap in Step 2. The user hasn't decided on it yet.
 
-## Tickets (the user hasn't approved the breakdown yet)
+## Tickets (approved 12 Nov 2026)
+
+### Step 1: UI-only MVP on the simulated device
 
 1. **App shell running in the browser.** Blocked by: none. **DONE.**
-2. **Connect + live readings.** Blocked by: 1. Connect screen, simulated device, `DataSource`, the scripted test source; Monitor shows status, CF, IPI, total clicks, and "—".
-3. **Sessions: start / end / discard / review.** Blocked by: 2.
+2. **Connect + live readings.** Blocked by: 1. Connect screen, simulated device, `DataSource`, the scripted test source; Monitor shows status, CF, IPI, total clicks, and "—". **DONE.**
+3. **Sessions: start / end / discard / review.** Blocked by: 2. A session starts on connect and ends on disconnect or End session, with no reconnecting yet. Sessions under 30 s are discarded. **Save each epoch's `epoch_seq`** with the session so B2 can find gaps. Real sessions replace the sample data on Log.
 4. **Provisional Relaxed/Stressed rule.** Blocked by: 3. Calibrating, the 1.5× rule, icon + text label, provisional tag, gauge; predominant label and % Relaxed on Sessions.
 5. **Live CF graph on Monitor.** Blocked by: 2.
-6. **Share placeholder report.** Blocked by: 1.
+6. **Share placeholder report.** Blocked by: 1. Built from a real session instead of sample data; the Share report button stays inert.
+
+None of tickets 3–6 includes sending data from the ESP32.
+
+### Step 2: real Bluetooth, Android only
+
+- **B1. Development build and pairing.** Blocked by: 6. An EAS development build (Expo Go can't load `react-native-ble-plx`), Android Bluetooth permissions, the real paired-device list filtered to `FidgetSense…`, and a working Open Bluetooth settings button.
+- **B2. Real data.** Blocked by: B1. A Bluetooth `DataSource` that replaces the simulator: decodes the 20-byte payload, treats NaN as no IPI, timestamps with the phone's clock, records gaps and device restarts. Tested with decoder unit tests, then nRF Connect on a second phone, then the real ESP32.
+- **B3. Reconnecting.** Blocked by: B2. Retry for 30 s after a drop and keep the same session if it reconnects.
+
+The firmware side (Bluetooth service, bonding, payload, naming, debounce) is tracked separately and follows `docs/ble-protocol.md`.
 
 No issue tracker is configured. Publishing tickets needs `/setup-matt-pocock-skills` first.
 
@@ -104,10 +122,12 @@ Gotchas found:
 
 ## Open items
 
-- Approve the ticket breakdown.
+- Decide whether tickets 3–6 follow this handoff (two labels, CF ratio gauge) or the Figma brief (0–100 score, three stages, patient code).
 - Decide whether to add Seam 2 (`Classifier` contract tests).
 - Confirm the epoch labelling plan: baseline phase = Relaxed, both stress-induction phases = Stressed, VAS used only as a check.
-- Next build step: **ticket 2**.
+- Choose how B1 is built: EAS (recommended, needs a free Expo account) or locally with Android Studio.
+- Assign the Bluetooth service and characteristic UUIDs, and the firmware debounce window.
+- Next build step: **ticket 3**.
 
 ## Working preferences
 
