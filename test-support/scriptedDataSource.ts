@@ -1,6 +1,6 @@
 import type { DataSource, DeviceListener, Epoch, PairedDevice } from '@/data/dataSource';
 
-export const scriptedDevice: PairedDevice = { id: 'scripted-1', name: 'FidgetSense Test' };
+export const scriptedDevice: PairedDevice = { id: 'scripted-1', name: 'FidgetSense-TEST' };
 
 /** A data source whose every event is triggered by the test. */
 export function createScriptedDataSource(devices: PairedDevice[] = [scriptedDevice]) {

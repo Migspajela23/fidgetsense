@@ -8,26 +8,61 @@ FidgetSense should feel like a well-made measuring tool on a desk, not a health 
 
 ## Colour
 
-- **Paper** background and warm **surface** panels, not white on grey.
-- **Ink** for text, **muted** for labels and supporting text.
-- **Pine** is the single accent: primary actions, connection state and the selected tab.
-- **Notice** amber is for problems only.
-- **Relaxed** is blue and **Stressed** is orange, chosen as a colour-blind-safe pair. Always pair them with an icon and text, or a legend in charts.
+| Token | Value | Use |
+| --- | --- | --- |
+| `paper` | `#F5F3EC` | Screen background |
+| `surface` | `#FFFDF8` | Panels, tab bar, dialogs |
+| `ink` | `#1C2321` | Main text |
+| `muted` | `#5B6662` | Labels and supporting text |
+| `line` | `#DEDACE` | Hairline borders and dividers |
+| `pine` | `#1F5C4D` | The single accent: primary buttons, connection status, selected tab |
+| `pinePressed` | `#174638` | Pressed primary buttons |
+| `onPine` | `#FFFDF8` | Text on pine |
+| `noticeText` / `noticeTint` | `#7A4E00` / `#F6E9CC` | Problems and the "Sample data" tag only |
+| `relaxed` | `#2B6CA3` | Relaxed label icon and chart marks |
+| `stressed` | `#C8601A` | Stressed label icon and chart marks |
+| `calibrating` | `#B9B5A8` | Calibrating chart marks |
+| `scrim` | ink at 60% | Behind the launch notice |
+
+- `relaxed` and `stressed` passed a colour-blind separation check as a pair. Change them together and re-check.
+- Stress colours always come with an icon and text, or a chart legend.
 
 ## Type
 
-- **IBM Plex Sans** for all interface text.
-- **IBM Plex Mono** for readings only, so digits keep their width as values update.
+- **IBM Plex Sans** for all interface text: `regular`, `medium`, `semibold`.
+- **IBM Plex Mono** (`numeric`) for readings only, so digits keep their width as values update.
 - Each weight is its own font family. Use `fonts` from the theme, never `fontWeight`.
 - Sentence case throughout. Nothing under 12 px.
+
+| Role | Font | Size |
+| --- | --- | --- |
+| Screen title | semibold | 24 |
+| Dialog title | semibold | 22 |
+| App name | semibold | 18 |
+| Hero reading | numeric | 72 |
+| Reading | numeric | 34 |
+| Row value | numeric | 16 |
+| Body | regular | 15–16 |
+| Label | medium | 14–15 |
+| Caption, axis, tab | regular or medium | 12–13 |
+
+## Layout
+
+- Screen padding 20, gaps 12 between panels, 16 inside panels.
+- Panel radius 14, control radius 10.
+- Readings sit side by side in pairs.
 
 ## Components
 
 - **Panel** is the only container: hairline border, no shadow. Don't nest panels; separate rows with a line.
-- Primary buttons are solid pine, at least 50 tall. List rows are at least 56 tall.
-- Every pressable has a pressed state.
-- The selected tab gets a filled icon as well as colour.
-- **KeysMark** is the app's mark: the device's six keys, with one pressed.
+- **Reading:** label, large mono value, unit underneath. Screen readers hear one label, e.g. "Frequency: 72 clicks/min".
+- **Buttons:** primary buttons are solid pine, at least 50 tall. List rows are at least 56, fact rows at least 48.
+- **Pressed states:** every pressable has one.
+- **Tabs:** Live, Log, Export. The selected tab gets a filled icon as well as colour.
+- **StressLabelTag:** icon plus text, leaf for Relaxed and flash for Stressed.
+- **SampleDataTag:** amber tag on any screen showing made-up data.
+- **Charts:** plain views, 2 px gaps between marks, 4 px rounded bar tops, a legend under each chart, and one screen-reader summary per chart.
+- **KeysMark:** the app's mark, the device's six keys with one pressed.
 
 ## Avoid
 

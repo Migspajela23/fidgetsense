@@ -9,6 +9,7 @@
     "userInterfaceStyle": "light",
     "platforms": [
       "android",
+      "ios",
       "web"
     ],
     "android": {

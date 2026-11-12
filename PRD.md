@@ -1,0 +1,112 @@
+# FidgetSense product requirements
+
+What the app must do, screen by screen, with status. Who it's for and why is in `PRODUCT.md`; how it's built is in `ARCHITECTURE.md`. Status as of 12 Nov 2026.
+
+## Goal
+
+Show an adult with ADHD, while they fidget with the FidgetSense device, whether their clicking looks Relaxed or Stressed, and let them review and share past sessions. FidgetSense is not a diagnostic tool.
+
+## Releases
+
+| Release | Scope | Status |
+| --- | --- | --- |
+| Step 1: UI MVP | All screens on a simulated device, for the thesis progress check | Tickets 1–2 done, 3–6 to do |
+| Step 2: real device | Bluetooth (B1–B3), session storage, report export, Random Forest | Not started |
+
+## Requirements
+
+Status: **Done**, **Partial**, **To do**. Ticket numbers match `docs/HANDOFF.md`.
+
+### Launch
+
+| ID | Requirement | Status |
+| --- | --- | --- |
+| L1 | Show a non-diagnostic notice on every launch, dismissed with "I understand & accept" | Done |
+
+### Connect
+
+| ID | Requirement | Status |
+| --- | --- | --- |
+| C1 | Tell the user to pair FidgetSense in Bluetooth settings first | Done |
+| C2 | Open Android Bluetooth settings | Partial: button exists, does nothing until B1 |
+| C3 | List paired devices whose name starts with "FidgetSense" | Partial: simulated list; filter in B1 |
+| C4 | Say so when nothing is paired | Done |
+| C5 | Show progress while connecting, and explain a failed connection | Done |
+| C6 | After a disconnect, return here with a notice | Done |
+
+### Live (Monitor)
+
+| ID | Requirement | Status |
+| --- | --- | --- |
+| M1 | Only reachable while connected | Done |
+| M2 | Show connection status and device name | Done |
+| M3 | Show CF in clicks/min, average IPI and total clicks, updating every 5 s | Done |
+| M4 | Show "—" for IPI when an epoch has fewer than 2 presses | Done |
+| M5 | Show "Calibrating…" for the first 60 s, then Relaxed or Stressed with an icon and text | To do: ticket 4 |
+| M6 | Gauge of current CF relative to baseline, 0–3×, Stressed zone from 1.5× | To do: ticket 4 |
+| M7 | Always show "Provisional — not a trained model" | To do: ticket 4 |
+| M8 | Live CF graph | To do: ticket 5 |
+| M9 | End session button | To do: ticket 3 |
+
+### Sessions
+
+| ID | Requirement | Status |
+| --- | --- | --- |
+| S1 | A session starts on connect and ends on disconnect or End session | To do: ticket 3 |
+| S2 | Discard sessions shorter than 30 s | To do: ticket 3 |
+| S3 | Keep sessions in memory; a reload clears them | To do: ticket 3 |
+| S4 | Save each epoch's `epoch_seq` | To do: ticket 3 |
+
+### Log
+
+| ID | Requirement | Status |
+| --- | --- | --- |
+| G1 | Summary: session count and % time Relaxed | Partial: sample data |
+| G2 | History: date, start, duration, average IPI, total clicks, predominant label | Partial: sample data |
+| G3 | "No sessions yet." when there are none | To do: ticket 3 |
+| G4 | Tag sample data as "Sample data" until real sessions exist | Done |
+
+### Export (Share)
+
+| ID | Requirement | Status |
+| --- | --- | --- |
+| E1 | Report: session ID, random device label, duration, predominant label | Partial: sample data |
+| E2 | Stress timeline and CF bar chart | Partial: sample data |
+| E3 | State the result is provisional and not diagnostic | Done |
+| E4 | Share report button | Partial: inert until Step 2 |
+| E5 | Never include the Bluetooth MAC address | Done for sample data; to verify in ticket 6 |
+
+### Real device (Step 2)
+
+| ID | Requirement | Ticket |
+| --- | --- | --- |
+| B1 | Development build, Bluetooth permissions, real paired list, working settings button | B1 |
+| B2 | Read the 20-byte payload, handle NaN, gaps and device restarts | B2 |
+| B3 | Reconnect for 30 s and keep the session | B3 |
+| B4 | Keep the screen awake while recording | Step 2 |
+| B5 | Store sessions on the phone | Step 2 |
+| B6 | Export and share the report | Step 2 |
+| B7 | Replace the 1.5× rule with the Random Forest | Step 2 |
+
+## Non-functional requirements
+
+- **Privacy:** no accounts, no network calls, nothing leaves the phone except a report the user chooses to share.
+- **Accessibility:** stress state never by colour alone; screen readers get one label per reading; touch targets at least 48 tall.
+- **Honesty:** sample data is always tagged; the provisional rule is always labelled.
+- **Platforms:** Android phones; web for review; iPhone for UI preview only.
+
+## Out of scope
+
+- Login, accounts and cloud sync
+- Collecting training data in the app (done over USB study mode)
+- Recording in the background or with the screen off
+- Device battery level (no hardware sensing)
+- Real Bluetooth on iPhone
+
+## Open questions
+
+- Handoff versus Figma brief for tickets 4 and 6: CF-ratio gauge and two labels, or a 0–100 score, three stages and a patient code.
+- Whether to add `Classifier` contract tests (Seam 2).
+- The epoch labelling plan for training data.
+- EAS or local build for B1.
+- Bluetooth UUIDs and the firmware debounce window.

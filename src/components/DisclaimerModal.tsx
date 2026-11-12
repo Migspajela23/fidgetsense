@@ -6,7 +6,7 @@ const points = [
   'NOT a medical diagnostic device',
   'Do not use for medical diagnosis or treatment',
   'Consult qualified healthcare professionals',
-  'Clinical reference and research only',
+  'For research only',
 ];
 
 type Props = {
