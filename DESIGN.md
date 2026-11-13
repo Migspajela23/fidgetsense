@@ -64,7 +64,8 @@ FidgetSense should feel like a well-made measuring tool on a desk, not a health 
 - **BaselineGauge:** a horizontal track from 0× to 3× the baseline, the Stressed zone from 1.5× tinted `stressedTint`, an ink marker for the current ratio, and ticks at 0×, 1× baseline, 1.5× and 3×. No marker while calibrating.
 - **Provisional tag:** an info icon and "Provisional — not a trained model" in muted 13 px, always under the gauge.
 - **SampleDataTag:** amber tag on any screen showing made-up data.
-- **Charts:** plain views, 2 px gaps between marks, 4 px rounded bar tops, a legend under each chart, and one screen-reader summary per chart.
+- **Charts:** one screen-reader summary per chart. Report charts use plain views, 2 px gaps between marks, 4 px rounded bar tops and a legend.
+- **Live graph:** a 2 px pine line over the last 3 minutes, a ringed dot on the newest reading, dashed reference lines for the baseline (muted) and the Stressed threshold (orange) with direct labels, the top value and "… ago / now" on the axes. One series, so no legend. Total clicks sits in its heading.
 - **KeysMark:** the app's mark, the device's six keys with one pressed.
 
 ## Avoid

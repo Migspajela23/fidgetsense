@@ -62,7 +62,7 @@ Step 2 BLE payload (frozen, not yet built): one custom service, one notify chara
 | --- | --- |
 | Navigation | Expo Router, bottom tabs |
 | State | React `useState` / `useContext` (Zustand only if Context gets messy) |
-| Charts | Plain React Native views for now (`src/components/SessionCharts.tsx`). `react-native-gifted-charts` is not installed; reconsider it for the live graph in ticket 5. |
+| Charts | `react-native-svg` (included in Expo Go) for the live graph; plain React Native views for the report charts. `react-native-gifted-charts` was not needed. |
 | Tests | Jest + `jest-expo` + React Native Testing Library, via `expo-router/testing-library` |
 | Step 2 | `react-native-ble-plx` + config plugin, `expo-sqlite`, `expo-print` + `expo-sharing`, `expo-keep-awake`; RF exported from scikit-learn as JSON trees and run by a small TypeScript evaluator |
 
@@ -80,7 +80,7 @@ Note: `flutter_blue_plus` changed to a licence requiring payment for for-profit 
 2. **Connect + live readings.** Blocked by: 1. Connect screen, simulated device, `DataSource`, the scripted test source; Monitor shows status, CF, IPI, total clicks, and "—". **DONE.**
 3. **Sessions: start / end / discard / review.** Blocked by: 2. A session starts on connect and ends on disconnect or End session, with no reconnecting yet. Sessions under 30 s are discarded. **Save each epoch's `epoch_seq`** with the session so B2 can find gaps. Real sessions replace the sample data on Log. **DONE.**
 4. **Provisional Relaxed/Stressed rule.** Blocked by: 3. Calibrating with a countdown and the 20 clicks/min minimum baseline, the 1.5× rule behind a `Classifier` interface with contract tests, icon + text label, provisional tag, gauge (empty while calibrating); predominant label (incl. Mixed and Calibration only) and % Relaxed on Sessions. **DONE.**
-5. **Live CF graph on Monitor.** Blocked by: 2.
+5. **Live CF graph on Monitor.** Blocked by: 2. **DONE.**
 6. **Share placeholder report.** Blocked by: 1. Built from a real session instead of sample data; the Share report button stays inert.
 
 None of tickets 3–6 includes sending data from the ESP32.
@@ -95,14 +95,14 @@ The firmware side (Bluetooth service, bonding, payload, naming, debounce) is tra
 
 No issue tracker is configured. Publishing tickets needs `/setup-matt-pocock-skills` first.
 
-## Repo status (tickets 1–4 done)
+## Repo status (tickets 1–5 done)
 
 On GitHub as the private repo `Migspajela23/fidgetsense`, branch `main`.
 
 - Expo SDK 58, React Native 0.88, React 19.3, TypeScript 6, expo-router 58.
 - Screens: Connect, Monitor (Live), Sessions (Log) and Share (Export), plus the launch notice. Log and Export show tagged sample data.
 - Structure, data shapes, requirements, design and working rules are in `ARCHITECTURE.md`, `SCHEMA.md`, `PRD.md`, `DESIGN.md` and `RULES.md`.
-- `npm test` (37 tests), `npm run typecheck` and `npm run lint` pass, and the web, Android and iOS bundles build.
+- `npm test` (42 tests), `npm run typecheck` and `npm run lint` pass, and the web, Android and iOS bundles build.
 - Expo's template LICENSE was removed. `AGENTS.md` (Expo's agent guidance) and `.claude/settings.json` are kept.
 
 Gotchas found:
@@ -135,7 +135,7 @@ Gotchas found:
 - Choose how B1 is built: EAS (recommended, needs a free Expo account) or locally with Android Studio.
 - Assign the Bluetooth service and characteristic UUIDs, and the firmware debounce window.
 - Revisit the low-baseline rule: after a slow start, the baseline sits just above 20 clicks/min, so normal clicking can then read as Stressed (see `SCHEMA.md`).
-- Next build step: **ticket 5**.
+- Next build step: **ticket 6**.
 
 ## Working preferences
 
