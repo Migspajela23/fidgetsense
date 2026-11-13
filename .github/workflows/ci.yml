@@ -1,0 +1,49 @@
+# Runs the checks from RULES.md on every pull request and on every push to main.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# A newer push to the same branch cancels the run it replaces.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Typecheck, lint, test and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Test
+        run: npm test
+
+      - name: Build Android and web bundles
+        run: npx expo export --platform android --platform web --output-dir dist
+
+      # Warning only: this fails whenever Expo publishes new patch versions,
+      # even when nothing in this repo changed.
+      - name: Expo dependency check
+        run: npx expo-doctor
+        continue-on-error: true
