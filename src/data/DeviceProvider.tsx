@@ -37,6 +37,8 @@ type DeviceState = {
   latestEpoch: Epoch | null;
   /** The classifier's result for the latest epoch; null until the first reading. */
   latestClassification: Classification | null;
+  /** Every epoch of the session being recorded, oldest first, with labels. */
+  sessionEpochs: SessionEpoch[];
   totalClicks: number;
   notice: ConnectNotice | null;
 };
@@ -46,6 +48,7 @@ const idle: DeviceState = {
   device: null,
   latestEpoch: null,
   latestClassification: null,
+  sessionEpochs: [],
   totalClicks: 0,
   notice: null,
 };
@@ -117,13 +120,18 @@ export function DeviceProvider({ children }: PropsWithChildren) {
           onEpoch: (epoch) => {
             const session = recording.current;
             const classification = session ? session.classifier.classify(epoch) : null;
-            if (session && classification) {
-              session.epochs.push({ ...epoch, receivedAt: clock.now(), label: classification.label });
-            }
+            const sessionEpoch: SessionEpoch | null =
+              session && classification
+                ? { ...epoch, receivedAt: clock.now(), label: classification.label }
+                : null;
+            if (session && sessionEpoch) session.epochs.push(sessionEpoch);
             setState((current) => ({
               ...current,
               latestEpoch: epoch,
               latestClassification: classification,
+              sessionEpochs: sessionEpoch
+                ? [...current.sessionEpochs, sessionEpoch]
+                : current.sessionEpochs,
               totalClicks: current.totalClicks + clicksIn(epoch),
             }));
           },

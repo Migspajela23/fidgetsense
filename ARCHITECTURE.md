@@ -23,7 +23,7 @@ Simulated device ──────► DataSource ──► DeviceProvider ─�
 | Navigation | Expo Router with bottom tabs, routes in `src/app/` |
 | State | React context (`DeviceProvider`) and `useState` |
 | Fonts | IBM Plex Sans and Mono, loaded with `expo-font` |
-| Charts | Plain React Native views (`SessionCharts.tsx`) |
+| Charts | `react-native-svg` for the live graph (`LiveFrequencyChart.tsx`); plain React Native views for the report charts (`SessionCharts.tsx`) |
 | Tests | Jest, `jest-expo`, React Native Testing Library through `expo-router/testing-library` |
 | Platforms | Android (shipping), web (review), iOS (UI preview only) |
 
@@ -99,7 +99,7 @@ Export reads a made-up report from `src/data/sampleReport.ts` and shows a "Sampl
 | --- | --- |
 | 3 | **Done.** Sessions are kept in `DeviceProvider`: they start on connect, end on disconnect or End session, and keep each epoch with its `epochSeq`. In memory only. |
 | 4 | **Done.** A `Classifier` interface with contract tests (Seam 2), in `src/data/classifier.ts`. The provisional 1.5× rule implements it, and the Random Forest replaces it in Step 2. Calibration and labelling follow the definitions in `SCHEMA.md`. |
-| 5 | A live CF graph fed from the current session's epochs. |
+| 5 | **Done.** `DeviceProvider` keeps the current session's epochs in state as `sessionEpochs`, and `LiveFrequencyChart` draws the last 36 of them. |
 | 6 | The report reads a real session. |
 | B1 | EAS development build, Android Bluetooth permissions, real paired-device list. |
 | B2 | A Bluetooth `DataSource` using `react-native-ble-plx`: decodes the payload, timestamps with the phone clock, records gaps and restarts. |

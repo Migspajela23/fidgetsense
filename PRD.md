@@ -10,7 +10,7 @@ Show an adult with ADHD, while they fidget with the FidgetSense device, whether 
 
 | Release | Scope | Status |
 | --- | --- | --- |
-| Step 1: UI MVP | All screens on a simulated device, for the thesis progress check | Tickets 1–4 done, 5–6 to do |
+| Step 1: UI MVP | All screens on a simulated device, for the thesis progress check | Tickets 1–5 done, 6 to do |
 | Step 2: real device | Bluetooth (B1–B3), session storage, report export, Random Forest | Not started |
 
 ## Requirements
@@ -46,7 +46,7 @@ Status: **Done**, **Partial**, **To do**. Ticket numbers match `docs/HANDOFF.md`
 | M6 | Gauge of current CF relative to baseline, 0–3×, Stressed zone from 1.5×. Empty during calibration | Done |
 | M10 | If the baseline is under 20 clicks/min, keep calibrating and ask the user to keep clicking | Done |
 | M7 | Always show "Provisional — not a trained model" | Done |
-| M8 | Live CF graph | To do: ticket 5 |
+| M8 | Live CF graph: last 3 minutes, with the baseline and Stressed lines once calibrated | Done |
 | M9 | End session button | Done |
 
 ### Sessions

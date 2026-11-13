@@ -4,6 +4,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { BaselineGauge } from '@/components/BaselineGauge';
 import { formatIPI, NO_READING } from '@/components/format';
+import { LiveFrequencyChart } from '@/components/LiveFrequencyChart';
 import { Panel } from '@/components/Panel';
 import { Reading } from '@/components/Reading';
 import { StressLabelTag } from '@/components/StressLabelTag';
@@ -50,8 +51,15 @@ function StressPanel({ classification }: { classification: Classification | null
 }
 
 export default function MonitorScreen() {
-  const { status, device, latestEpoch, latestClassification, totalClicks, endSession } =
-    useDevice();
+  const {
+    status,
+    device,
+    latestEpoch,
+    latestClassification,
+    sessionEpochs,
+    totalClicks,
+    endSession,
+  } = useDevice();
 
   if (status !== 'connected') return <Redirect href="/connect" />;
 
@@ -75,10 +83,15 @@ export default function MonitorScreen() {
         <Reading label="Interval" value={averageIPI} unit="avg IPI" />
       </View>
 
-      <Panel style={styles.total} accessible accessibilityLabel={`Total clicks: ${totalClicks}`}>
-        <Text style={styles.totalLabel}>Total clicks this session</Text>
-        <Text style={styles.totalValue}>{totalClicks}</Text>
-      </Panel>
+      <LiveFrequencyChart
+        epochs={sessionEpochs}
+        baselineCF={
+          latestClassification && latestClassification.label !== 'Calibrating'
+            ? latestClassification.baselineCF
+            : null
+        }
+        totalClicks={totalClicks}
+      />
 
       <Pressable
         style={({ pressed }) => [styles.endButton, pressed && styles.endButtonPressed]}
@@ -150,23 +163,6 @@ const styles = StyleSheet.create({
     fontFamily: fonts.regular,
     fontSize: 13,
     color: colors.muted,
-  },
-  total: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    minHeight: 52,
-    paddingHorizontal: 16,
-  },
-  totalLabel: {
-    fontFamily: fonts.medium,
-    fontSize: 14,
-    color: colors.muted,
-  },
-  totalValue: {
-    fontFamily: fonts.numeric,
-    fontSize: 20,
-    color: colors.ink,
   },
   hint: {
     fontFamily: fonts.regular,
