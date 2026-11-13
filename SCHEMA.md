@@ -79,7 +79,7 @@ Built in ticket 3. Kept in memory, newest first.
 | `endReason` | `'user' \| 'disconnected'` | |
 | `epochs` | `SessionEpoch[]` | |
 
-`SessionEpoch` = `Epoch` plus `receivedAt`, the phone clock when the reading arrived. `epochSeq` is kept so B2 can find gaps and restarts. Ticket 4 adds `label`.
+`SessionEpoch` = `Epoch` plus `receivedAt`, the phone clock when the reading arrived. `epochSeq` is kept so B2 can find gaps and restarts. Since ticket 4 it also carries `label`: `'Calibrating' | 'Relaxed' | 'Stressed'`, from the classifier.
 
 Sessions shorter than 30 s (`MIN_SESSION_MS`) are discarded.
 
@@ -93,15 +93,13 @@ Sessions shorter than 30 s (`MIN_SESSION_MS`) are discarded.
 
 ## Planned
 
-### `SessionEpoch` additions — tickets 4 and B2
-
-| Field | Type | Notes |
-| --- | --- | --- |
-| `label` | `'Calibrating' \| 'Relaxed' \| 'Stressed'` | Added in ticket 4 |
+### `SessionEpoch` additions — B2
 
 In B2, a forward jump in `epochSeq` adds gap entries counted per session, and a backward jump records a device restart.
 
-### Derived session values — ticket 4
+### Stress labels — `src/data/provisionalClassifier.ts` and `src/data/session.ts`, built in ticket 4
+
+The minimum-baseline rule below has a known weakness: the baseline is set as soon as the latest 12 epochs average 20 clicks/min, so after a slow start it mixes slow and fast epochs, sits just above the minimum, and normal clicking afterwards can read as Stressed.
 
 | Value | Definition |
 | --- | --- |

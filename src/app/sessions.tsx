@@ -3,8 +3,16 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { formatDuration, formatIPI, formatStart, NO_READING } from '@/components/format';
 import { Panel } from '@/components/Panel';
 import { Reading } from '@/components/Reading';
+import { StressLabelTag } from '@/components/StressLabelTag';
 import { useDevice } from '@/data/DeviceProvider';
-import { averageIPI, sessionDuration, totalClicks, type Session } from '@/data/session';
+import {
+  averageIPI,
+  predominantLabel,
+  sessionDuration,
+  timeRelaxed,
+  totalClicks,
+  type Session,
+} from '@/data/session';
 import { colors, fonts } from '@/theme';
 
 function Stat({ label, value }: { label: string; value: string }) {
@@ -22,13 +30,17 @@ function SessionRow({ session, first }: { session: Session; first: boolean }) {
   const ipi = formatIPI(averageIPI(session.epochs));
   const clicks = totalClicks(session.epochs);
   const spokenIPI = ipi === NO_READING ? 'none' : ipi;
+  const label = predominantLabel(session.epochs);
 
   return (
     <View
       style={[styles.session, !first && styles.sessionDivider]}
       accessible
-      accessibilityLabel={`Session ${session.id}, ${start}, ${duration}, average interval ${spokenIPI}, ${clicks} clicks`}>
-      <Text style={styles.sessionDate}>{start}</Text>
+      accessibilityLabel={`Session ${session.id}, ${start}, ${duration}, average interval ${spokenIPI}, ${clicks} clicks, ${label}`}>
+      <View style={styles.sessionHeading}>
+        <Text style={styles.sessionDate}>{start}</Text>
+        <StressLabelTag label={label} />
+      </View>
       <View style={styles.stats}>
         <Stat label="Duration" value={duration} />
         <Stat label="Avg IPI" value={ipi} />
@@ -40,6 +52,7 @@ function SessionRow({ session, first }: { session: Session; first: boolean }) {
 
 export default function SessionsScreen() {
   const { sessions } = useDevice();
+  const relaxedShare = timeRelaxed(sessions);
 
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
@@ -50,8 +63,11 @@ export default function SessionsScreen() {
 
       <View style={styles.summary}>
         <Reading label="Sessions" value={String(sessions.length)} unit="recorded" />
-        {/* Sessions get Relaxed/Stressed labels with the provisional rule. */}
-        <Reading label="Time Relaxed" value={NO_READING} unit="across sessions" />
+        <Reading
+          label="Time Relaxed"
+          value={Number.isNaN(relaxedShare) ? NO_READING : `${Math.round(relaxedShare * 100)}%`}
+          unit="across sessions"
+        />
       </View>
 
       {sessions.length === 0 ? (
@@ -121,16 +137,25 @@ const styles = StyleSheet.create({
     borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: colors.line,
   },
+  sessionHeading: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 8,
+  },
   sessionDate: {
+    flexShrink: 1,
     fontFamily: fonts.medium,
     fontSize: 15,
     color: colors.ink,
   },
   stats: {
     flexDirection: 'row',
+    gap: 20,
   },
   stat: {
-    flex: 1,
+    flexGrow: 1,
+    flexShrink: 0,
   },
   statValue: {
     fontFamily: fonts.numeric,

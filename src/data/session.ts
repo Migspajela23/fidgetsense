@@ -1,12 +1,19 @@
+import type { EpochLabel } from './classifier';
 import { EPOCH_SECONDS, type Epoch } from './dataSource';
 
 export type StressLabel = 'Relaxed' | 'Stressed';
 
+/** A session's summary label. Mixed is an exact tie; Calibration only has no labelled epochs. */
+export type SessionLabel = StressLabel | 'Mixed' | 'Calibration only';
+
 /** Sessions shorter than this are discarded. */
 export const MIN_SESSION_MS = 30_000;
 
-/** An epoch as kept in a session: the device's values plus when the phone received them. */
-export type SessionEpoch = Epoch & { receivedAt: number };
+/**
+ * An epoch as kept in a session: the device's values, when the phone received them,
+ * and the classifier's label.
+ */
+export type SessionEpoch = Epoch & { receivedAt: number; label: EpochLabel };
 
 export type Session = {
   id: string;
@@ -41,6 +48,41 @@ export function averageIPI(epochs: Epoch[]) {
     weightedSum += epoch.meanIPI_ms * epochIntervals;
   }
   return intervals === 0 ? NaN : weightedSum / intervals;
+}
+
+type LabelCounts = { relaxed: number; stressed: number };
+
+function countLabels(epochs: SessionEpoch[]): LabelCounts {
+  let relaxed = 0;
+  let stressed = 0;
+  for (const epoch of epochs) {
+    if (epoch.label === 'Relaxed') relaxed += 1;
+    if (epoch.label === 'Stressed') stressed += 1;
+  }
+  return { relaxed, stressed };
+}
+
+/** Relaxed or Stressed by majority of labelled epochs, Mixed on a tie, Calibration only if none. */
+export function predominantLabel(epochs: SessionEpoch[]): SessionLabel {
+  const { relaxed, stressed } = countLabels(epochs);
+  if (relaxed === 0 && stressed === 0) return 'Calibration only';
+  if (relaxed === stressed) return 'Mixed';
+  return relaxed > stressed ? 'Relaxed' : 'Stressed';
+}
+
+/**
+ * Share of labelled epochs that were Relaxed, from 0 to 1, pooled across the given sessions.
+ * Calibrating epochs don't count. NaN when nothing is labelled.
+ */
+export function timeRelaxed(sessions: Session[]) {
+  let relaxed = 0;
+  let labelled = 0;
+  for (const session of sessions) {
+    const counts = countLabels(session.epochs);
+    relaxed += counts.relaxed;
+    labelled += counts.relaxed + counts.stressed;
+  }
+  return labelled === 0 ? NaN : relaxed / labelled;
 }
 
 const LABEL_CHARACTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';

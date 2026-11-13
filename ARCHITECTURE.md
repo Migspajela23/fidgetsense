@@ -87,6 +87,7 @@ Export reads a made-up report from `src/data/sampleReport.ts` and shows a "Sampl
 
 ## Testing
 
+- **Seam 2:** `__tests__/classifier.test.ts` holds a contract every `Classifier` must pass. The provisional rule runs it now; the Random Forest must pass it before replacing the rule.
 - **Seam 1:** tests render the real app with `renderRouter('./src/app')` through `test-support/renderApp.tsx`, inject a `DataSource` and a `Clock`, and assert only what a user sees or hears.
 - **Scripted source:** `createScriptedDataSource()` lets a test emit epochs, drop the connection, or fail the next connect.
 - **Manual clock:** `createManualClock()` drives the real simulator and session timing without waiting, through the `Clock` interface. `renderApp()` uses one unless a test passes its own.
@@ -97,7 +98,7 @@ Export reads a made-up report from `src/data/sampleReport.ts` and shows a "Sampl
 | Ticket | Architectural change |
 | --- | --- |
 | 3 | **Done.** Sessions are kept in `DeviceProvider`: they start on connect, end on disconnect or End session, and keep each epoch with its `epochSeq`. In memory only. |
-| 4 | A `Classifier` interface with contract tests (Seam 2). The provisional 1.5× rule implements it, and the Random Forest replaces it in Step 2. Calibration and labelling follow the definitions in `SCHEMA.md`. |
+| 4 | **Done.** A `Classifier` interface with contract tests (Seam 2), in `src/data/classifier.ts`. The provisional 1.5× rule implements it, and the Random Forest replaces it in Step 2. Calibration and labelling follow the definitions in `SCHEMA.md`. |
 | 5 | A live CF graph fed from the current session's epochs. |
 | 6 | The report reads a real session. |
 | B1 | EAS development build, Android Bluetooth permissions, real paired-device list. |
