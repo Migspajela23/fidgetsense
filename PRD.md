@@ -10,7 +10,7 @@ Show an adult with ADHD, while they fidget with the FidgetSense device, whether 
 
 | Release | Scope | Status |
 | --- | --- | --- |
-| Step 1: UI MVP | All screens on a simulated device, for the thesis progress check | Tickets 1–3 done, 4–6 to do |
+| Step 1: UI MVP | All screens on a simulated device, for the thesis progress check | Tickets 1–4 done, 5–6 to do |
 | Step 2: real device | Bluetooth (B1–B3), session storage, report export, Random Forest | Not started |
 
 ## Requirements
@@ -42,10 +42,10 @@ Status: **Done**, **Partial**, **To do**. Ticket numbers match `docs/HANDOFF.md`
 | M2 | Show connection status and device name | Done |
 | M3 | Show CF in clicks/min, average IPI and total clicks, updating every 5 s | Done |
 | M4 | Show "—" for IPI when an epoch has fewer than 2 presses | Done |
-| M5 | Show "Calibrating…" with a 60 s countdown, then Relaxed or Stressed with an icon and text | To do: ticket 4 |
-| M6 | Gauge of current CF relative to baseline, 0–3×, Stressed zone from 1.5×. Empty during calibration | To do: ticket 4 |
-| M10 | If the baseline is under 20 clicks/min, keep calibrating and ask the user to keep clicking | To do: ticket 4 |
-| M7 | Always show "Provisional — not a trained model" | To do: ticket 4 |
+| M5 | Show "Calibrating…" with a 60 s countdown, then Relaxed or Stressed with an icon and text | Done |
+| M6 | Gauge of current CF relative to baseline, 0–3×, Stressed zone from 1.5×. Empty during calibration | Done |
+| M10 | If the baseline is under 20 clicks/min, keep calibrating and ask the user to keep clicking | Done |
+| M7 | Always show "Provisional — not a trained model" | Done |
 | M8 | Live CF graph | To do: ticket 5 |
 | M9 | End session button | Done |
 
@@ -62,8 +62,8 @@ Status: **Done**, **Partial**, **To do**. Ticket numbers match `docs/HANDOFF.md`
 
 | ID | Requirement | Status |
 | --- | --- | --- |
-| G1 | Summary: session count and % time Relaxed, counted over labelled epochs (see `SCHEMA.md`) | Partial: count done; % time Relaxed in ticket 4 |
-| G2 | History: date, start, duration, average IPI, total clicks, predominant label (Relaxed, Stressed, Mixed or Calibration only) | Partial: label in ticket 4 |
+| G1 | Summary: session count and % time Relaxed, counted over labelled epochs (see `SCHEMA.md`) | Done |
+| G2 | History: date, start, duration, average IPI, total clicks, predominant label (Relaxed, Stressed, Mixed or Calibration only) | Done |
 | G3 | "No sessions yet." when there are none | Done |
 | G4 | Tag sample data as "Sample data" until real data exists | Done; only Export has sample data now |
 

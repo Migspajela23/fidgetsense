@@ -13,6 +13,8 @@ export const colors = {
   // Validated as a pair for colour-blind separation. Change them together.
   relaxed: '#2B6CA3',
   stressed: '#C8601A',
+  /** The Stressed zone on the baseline gauge. */
+  stressedTint: '#F4DECD',
   calibrating: '#B9B5A8',
 };
 

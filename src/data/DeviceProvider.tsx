@@ -9,6 +9,8 @@ import {
   type PropsWithChildren,
 } from 'react';
 
+import type { Classification, SessionClassifier } from './classifier';
+import { ClassifierContext } from './ClassifierContext';
 import { ClockContext } from './ClockContext';
 import { DataSourceContext } from './DataSourceContext';
 import type { Connection, Epoch, PairedDevice } from './dataSource';
@@ -33,6 +35,8 @@ type DeviceState = {
   status: 'idle' | 'connecting' | 'connected';
   device: PairedDevice | null;
   latestEpoch: Epoch | null;
+  /** The classifier's result for the latest epoch; null until the first reading. */
+  latestClassification: Classification | null;
   totalClicks: number;
   notice: ConnectNotice | null;
 };
@@ -41,6 +45,7 @@ const idle: DeviceState = {
   status: 'idle',
   device: null,
   latestEpoch: null,
+  latestClassification: null,
   totalClicks: 0,
   notice: null,
 };
@@ -49,6 +54,7 @@ type RecordingSession = {
   deviceLabel: string;
   startedAt: number;
   epochs: SessionEpoch[];
+  classifier: SessionClassifier;
 };
 
 type DeviceContextValue = DeviceState & {
@@ -64,6 +70,7 @@ const DeviceContext = createContext<DeviceContextValue | null>(null);
 export function DeviceProvider({ children }: PropsWithChildren) {
   const source = use(DataSourceContext);
   const clock = use(ClockContext);
+  const classifier = use(ClassifierContext);
   const [state, setState] = useState(idle);
   const [sessions, setSessions] = useState<Session[]>([]);
   const connection = useRef<Connection | null>(null);
@@ -103,14 +110,20 @@ export function DeviceProvider({ children }: PropsWithChildren) {
         deviceLabel: randomDeviceLabel(),
         startedAt: clock.now(),
         epochs: [],
+        classifier: classifier.startSession(),
       };
       try {
         connection.current = await source.connect(device.id, {
           onEpoch: (epoch) => {
-            recording.current?.epochs.push({ ...epoch, receivedAt: clock.now() });
+            const session = recording.current;
+            const classification = session ? session.classifier.classify(epoch) : null;
+            if (session && classification) {
+              session.epochs.push({ ...epoch, receivedAt: clock.now(), label: classification.label });
+            }
             setState((current) => ({
               ...current,
               latestEpoch: epoch,
+              latestClassification: classification,
               totalClicks: current.totalClicks + clicksIn(epoch),
             }));
           },
@@ -128,7 +141,7 @@ export function DeviceProvider({ children }: PropsWithChildren) {
         setState({ ...idle, notice: { kind: 'connect-failed' } });
       }
     },
-    [source, clock, finishSession],
+    [source, clock, classifier, finishSession],
   );
 
   const endSession = useCallback(() => {

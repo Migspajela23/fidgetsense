@@ -55,7 +55,7 @@ describe('sessions', () => {
 
     expect(await screen.findByLabelText('Sessions: 1 recorded')).toBeTruthy();
     // 9 clicks; the mean IPI weights each epoch by its intervals and skips the NaN one.
-    expect(sessionRows()).toEqual([expect.stringMatching(/30 s, average interval 1\.00s, 9 clicks$/)]);
+    expect(sessionRows()).toEqual([expect.stringMatching(/30 s, average interval 1\.00s, 9 clicks, Calibration only$/)]);
     expect(screen.queryByText('No sessions yet.')).toBeNull();
   });
 
@@ -84,7 +84,7 @@ describe('sessions', () => {
     await openLog();
 
     expect(sessionRows()).toEqual([
-      expect.stringMatching(/1 min 5 s, average interval 0\.50s, 10 clicks$/),
+      expect.stringMatching(/1 min 5 s, average interval 0\.50s, 10 clicks, Calibration only$/),
     ]);
   });
 
@@ -104,8 +104,8 @@ describe('sessions', () => {
 
     expect(await screen.findByLabelText('Sessions: 2 recorded')).toBeTruthy();
     expect(sessionRows()).toEqual([
-      expect.stringMatching(/^Session S-0002, .*, 1 min, average interval 1\.00s, 5 clicks$/),
-      expect.stringMatching(/^Session S-0001, .*, 40 s, average interval none, 1 clicks$/),
+      expect.stringMatching(/^Session S-0002, .*, 1 min, average interval 1\.00s, 5 clicks, Calibration only$/),
+      expect.stringMatching(/^Session S-0001, .*, 40 s, average interval none, 1 clicks, Calibration only$/),
     ]);
   });
 
