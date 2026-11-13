@@ -1,21 +1,19 @@
 import { Redirect } from 'expo-router';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { formatIPI, NO_READING } from '@/components/format';
 import { Panel } from '@/components/Panel';
-import { NO_READING, Reading } from '@/components/Reading';
+import { Reading } from '@/components/Reading';
 import { useDevice } from '@/data/DeviceProvider';
-import { colors, fonts } from '@/theme';
+import { colors, fonts, radius } from '@/theme';
 
 export default function MonitorScreen() {
-  const { status, device, latestEpoch, totalClicks } = useDevice();
+  const { status, device, latestEpoch, totalClicks, endSession } = useDevice();
 
   if (status !== 'connected') return <Redirect href="/connect" />;
 
   const clicksPerMinute = latestEpoch ? String(Math.round(latestEpoch.meanCF * 60)) : NO_READING;
-  const averageIPI =
-    latestEpoch && !Number.isNaN(latestEpoch.meanIPI_ms)
-      ? `${(latestEpoch.meanIPI_ms / 1000).toFixed(2)}s`
-      : NO_READING;
+  const averageIPI = latestEpoch ? formatIPI(latestEpoch.meanIPI_ms) : NO_READING;
 
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
@@ -36,6 +34,15 @@ export default function MonitorScreen() {
         <Reading label="Frequency" value={clicksPerMinute} unit="clicks/min" />
         <Reading label="Interval" value={averageIPI} unit="avg IPI" />
       </View>
+
+      <Pressable
+        style={({ pressed }) => [styles.endButton, pressed && styles.endButtonPressed]}
+        accessibilityRole="button"
+        accessibilityLabel="End session"
+        onPress={endSession}>
+        <Text style={styles.endButtonText}>End session</Text>
+      </Pressable>
+      <Text style={styles.footnote}>{"Sessions shorter than 30 seconds aren't saved."}</Text>
     </ScrollView>
   );
 }
@@ -92,5 +99,29 @@ const styles = StyleSheet.create({
   readings: {
     flexDirection: 'row',
     gap: 12,
+  },
+  endButton: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    minHeight: 50,
+    marginTop: 12,
+    borderWidth: 1,
+    borderColor: colors.line,
+    borderRadius: radius.control,
+    backgroundColor: colors.surface,
+  },
+  endButtonPressed: {
+    backgroundColor: colors.paper,
+  },
+  endButtonText: {
+    fontFamily: fonts.semibold,
+    fontSize: 16,
+    color: colors.ink,
+  },
+  footnote: {
+    textAlign: 'center',
+    fontFamily: fonts.regular,
+    fontSize: 13,
+    color: colors.muted,
   },
 });

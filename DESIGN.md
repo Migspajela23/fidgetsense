@@ -56,7 +56,7 @@ FidgetSense should feel like a well-made measuring tool on a desk, not a health 
 
 - **Panel** is the only container: hairline border, no shadow. Don't nest panels; separate rows with a line.
 - **Reading:** label, large mono value, unit underneath. Screen readers hear one label, e.g. "Frequency: 72 clicks/min".
-- **Buttons:** primary buttons are solid pine, at least 50 tall. List rows are at least 56, fact rows at least 48.
+- **Buttons:** primary buttons are solid pine, at least 50 tall. Secondary buttons, such as End session, are surface with a line border and ink text, so they don't compete with the readings. List rows are at least 56, fact rows at least 48.
 - **Pressed states:** every pressable has one.
 - **Tabs:** Live, Log, Export. The selected tab gets a filled icon as well as colour.
 - **StressLabelTag:** icon plus text, leaf for Relaxed and flash for Stressed.

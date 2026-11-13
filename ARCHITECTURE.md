@@ -58,12 +58,14 @@ Non-route code stays out of `src/app/`. The `ios/` and `android/` folders are ge
 ## Data flow
 
 1. Connect calls `DataSource.listPairedDevices()` and shows the result.
-2. Tapping a device calls `DeviceProvider.connect()`, which calls `DataSource.connect()` with a listener.
-3. Each `onEpoch` updates the latest epoch and adds `round(meanCF × 5)` to total clicks.
-4. `onDisconnect` resets state to idle with a "disconnected" notice, and Monitor redirects to Connect.
-5. A failed `connect()` resets to idle with a "connect-failed" notice.
+2. Tapping a device calls `DeviceProvider.connect()`, which starts recording a session and calls `DataSource.connect()` with a listener.
+3. Each `onEpoch` updates the latest epoch, adds `round(meanCF × 5)` to total clicks, and appends the epoch to the session with the phone's time.
+4. `onDisconnect` ends the session and resets to idle with a notice that says whether the session was saved. Monitor redirects to Connect.
+5. **End session** on Monitor disconnects and ends the session the same way.
+6. A session is saved, newest first, only if it lasted 30 s or more. Sessions live in `DeviceProvider` state, so a reload clears them.
+7. A failed `connect()` resets to idle with a "connect-failed" notice.
 
-`DataSourceContext` defaults to the simulator, built with the system clock. Tests provide a different source through the same context.
+`DataSourceContext` defaults to the simulator, and `ClockContext` to the system clock. Tests provide their own through the same contexts.
 
 ## The simulator
 
@@ -81,21 +83,21 @@ After a reconnect the script repeats with no further disconnects.
 
 ## Sample data
 
-Log and Export currently read made-up sessions from `src/data/sampleSessions.ts` and show a "Sample data" tag. They don't read from `DeviceProvider` yet. Ticket 3 replaces this with real sessions and deletes the file.
+Export reads a made-up report from `src/data/sampleReport.ts` and shows a "Sample data" tag. Ticket 6 builds the report from a real session and deletes the file. Log has shown real sessions since ticket 3.
 
 ## Testing
 
-- **Seam 1:** tests render the real app with `renderRouter('./src/app')` through `test-support/renderApp.tsx`, inject a `DataSource`, and assert only what a user sees or hears.
+- **Seam 1:** tests render the real app with `renderRouter('./src/app')` through `test-support/renderApp.tsx`, inject a `DataSource` and a `Clock`, and assert only what a user sees or hears.
 - **Scripted source:** `createScriptedDataSource()` lets a test emit epochs, drop the connection, or fail the next connect.
-- **Manual clock:** `createManualClock()` drives the real simulator without waiting, through the `Clock` interface.
+- **Manual clock:** `createManualClock()` drives the real simulator and session timing without waiting, through the `Clock` interface. `renderApp()` uses one unless a test passes its own.
 - `renderApp()` accepts the launch notice; `renderAppAtLaunch()` doesn't.
 
 ## Planned changes
 
 | Ticket | Architectural change |
 | --- | --- |
-| 3 | A session store in context: sessions start on connect, end on disconnect or End session, and keep each epoch with its `epochSeq`. In memory only. |
-| 4 | A `Classifier` interface. The provisional 1.5× rule implements it, and the Random Forest replaces it in Step 2. |
+| 3 | **Done.** Sessions are kept in `DeviceProvider`: they start on connect, end on disconnect or End session, and keep each epoch with its `epochSeq`. In memory only. |
+| 4 | A `Classifier` interface with contract tests (Seam 2). The provisional 1.5× rule implements it, and the Random Forest replaces it in Step 2. Calibration and labelling follow the definitions in `SCHEMA.md`. |
 | 5 | A live CF graph fed from the current session's epochs. |
 | 6 | The report reads a real session. |
 | B1 | EAS development build, Android Bluetooth permissions, real paired-device list. |

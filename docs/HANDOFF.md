@@ -23,12 +23,18 @@ Sources used: the manuscript `Smart-Tactile-Fidget-Device-REVISED-3-21.docx`, an
 | Bluetooth protocol | Frozen in **`docs/ble-protocol.md`**: the 20-byte payload, naming, gaps, restarts and reconnecting. |
 | Recording | Only while the app is **open with the screen on**. Background recording is out of scope and a limitation for the paper. |
 | UI design | The Figma Make project is the **wireframe**. The visual design is in `DESIGN.md`. |
+| Figma brief vs handoff | **The handoff wins** (decided 13 Nov 2026): CF-ratio gauge and two labels. No 0–100 score, no three stages, no patient code. |
+| % time Relaxed | **Relaxed epochs ÷ labelled epochs**, leaving out calibration and gaps. Pooled across sessions on Log. |
+| Predominant label | Relaxed or Stressed by majority of labelled epochs; **Mixed** on an exact tie; **Calibration only** when there are no labelled epochs (sessions of 30–60 s are kept). |
+| Low baseline | Minimum **20 clicks/min**. Below that, calibration continues and the screen asks the user to keep clicking. |
+| Gauge during calibration | **Empty**, with "Calibrating…" and a 60 s countdown. |
+| Classifier tests | **Seam 2 adopted**: contract tests on the `Classifier` interface, so the Random Forest can replace the 1.5× rule safely. |
 
 ## Current scope: UI-only MVP (Step 1), for a progress check
 
 - Screens only, viewed in a **laptop browser** (`npx expo start --web`) or on a phone in **Expo Go**. No real BLE, no ML. On the home Wi-Fi the phone can't reach the laptop; use the phone's hotspot and set `REACT_NATIVE_PACKAGER_HOSTNAME` to the laptop's Wi-Fi address.
 - A **simulated device** emits a feature vector every 5 s and includes one staged disconnect.
-- **Sample sessions for now.** Log and Export show made-up data tagged "Sample data", from `src/data/sampleSessions.ts`. Ticket 3 replaces it with real sessions, and the empty state reads "No sessions yet."
+- **Sample report for now.** Export shows a made-up report tagged "Sample data", from `src/data/sampleReport.ts`, until ticket 6. Log shows real sessions since ticket 3, and reads "No sessions yet." when empty.
 - **No demo speed-up control.** Sessions run in real time.
 - **Sessions are in memory only.** A page refresh clears them (the user declined local storage).
 - **Connect screen:** "Pair FidgetSense in Bluetooth settings first", an Open Bluetooth settings button (no-op on web), and a list of paired devices (simulated).
@@ -64,7 +70,7 @@ Note: `flutter_blue_plus` changed to a licence requiring payment for for-profit 
 
 ## Test seam
 
-**Seam 1 (agreed by default):** render the whole app with `renderRouter('./src/app')`, inject a **scripted data source** and a **controllable clock**, and assert only what the user sees. Optional Seam 2 is a contract test on `Classifier`, which would check the Random Forest swap in Step 2. The user hasn't decided on it yet.
+**Seam 1 (agreed by default):** render the whole app with `renderRouter('./src/app')`, inject a **scripted data source** and a **controllable clock**, and assert only what the user sees. **Seam 2 (adopted 13 Nov 2026)** is a contract test on `Classifier`, built in ticket 4, which checks that the Random Forest can replace the 1.5× rule in Step 2.
 
 ## Tickets (approved 12 Nov 2026)
 
@@ -72,8 +78,8 @@ Note: `flutter_blue_plus` changed to a licence requiring payment for for-profit 
 
 1. **App shell running in the browser.** Blocked by: none. **DONE.**
 2. **Connect + live readings.** Blocked by: 1. Connect screen, simulated device, `DataSource`, the scripted test source; Monitor shows status, CF, IPI, total clicks, and "—". **DONE.**
-3. **Sessions: start / end / discard / review.** Blocked by: 2. A session starts on connect and ends on disconnect or End session, with no reconnecting yet. Sessions under 30 s are discarded. **Save each epoch's `epoch_seq`** with the session so B2 can find gaps. Real sessions replace the sample data on Log.
-4. **Provisional Relaxed/Stressed rule.** Blocked by: 3. Calibrating, the 1.5× rule, icon + text label, provisional tag, gauge; predominant label and % Relaxed on Sessions.
+3. **Sessions: start / end / discard / review.** Blocked by: 2. A session starts on connect and ends on disconnect or End session, with no reconnecting yet. Sessions under 30 s are discarded. **Save each epoch's `epoch_seq`** with the session so B2 can find gaps. Real sessions replace the sample data on Log. **DONE.**
+4. **Provisional Relaxed/Stressed rule.** Blocked by: 3. Calibrating with a countdown and the 20 clicks/min minimum baseline, the 1.5× rule behind a `Classifier` interface with contract tests, icon + text label, provisional tag, gauge (empty while calibrating); predominant label (incl. Mixed and Calibration only) and % Relaxed on Sessions.
 5. **Live CF graph on Monitor.** Blocked by: 2.
 6. **Share placeholder report.** Blocked by: 1. Built from a real session instead of sample data; the Share report button stays inert.
 
@@ -89,14 +95,14 @@ The firmware side (Bluetooth service, bonding, payload, naming, debounce) is tra
 
 No issue tracker is configured. Publishing tickets needs `/setup-matt-pocock-skills` first.
 
-## Repo status (tickets 1–2 done)
+## Repo status (tickets 1–3 done)
 
 On GitHub as the private repo `Migspajela23/fidgetsense`, branch `main`.
 
 - Expo SDK 58, React Native 0.88, React 19.3, TypeScript 6, expo-router 58.
 - Screens: Connect, Monitor (Live), Sessions (Log) and Share (Export), plus the launch notice. Log and Export show tagged sample data.
 - Structure, data shapes, requirements, design and working rules are in `ARCHITECTURE.md`, `SCHEMA.md`, `PRD.md`, `DESIGN.md` and `RULES.md`.
-- `npm test` (16 tests), `npm run typecheck` and `npm run lint` pass, and the web, Android and iOS bundles build.
+- `npm test` (23 tests), `npm run typecheck` and `npm run lint` pass, and the web, Android and iOS bundles build.
 - Expo's template LICENSE was removed. `AGENTS.md` (Expo's agent guidance) and `.claude/settings.json` are kept.
 
 Gotchas found:
@@ -124,12 +130,11 @@ Gotchas found:
 
 ## Open items
 
-- Decide whether tickets 3–6 follow this handoff (two labels, CF ratio gauge) or the Figma brief (0–100 score, three stages, patient code).
-- Decide whether to add Seam 2 (`Classifier` contract tests).
+- Answer the Random Forest questions: keep RF with logistic regression and 1.5× rule baselines, leave-one-participant-out evaluation, baseline-relative features, one offline-trained model in the app, and study size.
 - Confirm the epoch labelling plan: baseline phase = Relaxed, both stress-induction phases = Stressed, VAS used only as a check.
 - Choose how B1 is built: EAS (recommended, needs a free Expo account) or locally with Android Studio.
 - Assign the Bluetooth service and characteristic UUIDs, and the firmware debounce window.
-- Next build step: **ticket 3**.
+- Next build step: **ticket 4**.
 
 ## Working preferences
 

@@ -1,22 +1,57 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Redirect } from 'expo-router';
-import { use, useEffect, useState } from 'react';
+import { use, useEffect, useState, type ComponentProps } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { Panel } from '@/components/Panel';
 import { DataSourceContext } from '@/data/DataSourceContext';
 import type { PairedDevice } from '@/data/dataSource';
-import { useDevice } from '@/data/DeviceProvider';
+import { useDevice, type ConnectNotice } from '@/data/DeviceProvider';
 import { colors, fonts, radius } from '@/theme';
 
-const problemText = {
-  disconnected: 'FidgetSense disconnected. Connect again to continue.',
-  'connect-failed': "Couldn't connect. Check that FidgetSense is on, then try again.",
+const sessionText = {
+  saved: 'Your session was saved to Log.',
+  'too-short': "The session was under 30 seconds, so it wasn't saved.",
+  none: 'Connect again to continue.',
 };
+
+type NoticeView = {
+  text: string;
+  tone: 'problem' | 'info';
+  icon: ComponentProps<typeof Ionicons>['name'];
+};
+
+function describe(notice: ConnectNotice): NoticeView {
+  switch (notice.kind) {
+    case 'connect-failed':
+      return {
+        text: "Couldn't connect. Check that FidgetSense is on, then try again.",
+        tone: 'problem',
+        icon: 'alert-circle-outline',
+      };
+    case 'disconnected':
+      return {
+        text: `FidgetSense disconnected. ${sessionText[notice.session]}`,
+        tone: 'problem',
+        icon: 'alert-circle-outline',
+      };
+    case 'ended':
+      return notice.session === 'saved'
+        ? { text: 'Session saved to Log.', tone: 'info', icon: 'checkmark-circle-outline' }
+        : {
+            text:
+              notice.session === 'too-short'
+                ? "Session ended. It was under 30 seconds, so it wasn't saved."
+                : 'Session ended.',
+            tone: 'info',
+            icon: 'information-circle-outline',
+          };
+  }
+}
 
 export default function ConnectScreen() {
   const source = use(DataSourceContext);
-  const { status, device, lastProblem, connect } = useDevice();
+  const { status, device, notice, connect } = useDevice();
   const [paired, setPaired] = useState<PairedDevice[] | null>(null);
 
   useEffect(() => {
@@ -31,12 +66,20 @@ export default function ConnectScreen() {
 
   if (status === 'connected') return <Redirect href="/" />;
 
+  const shown = notice && describe(notice);
+
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
-      {lastProblem && (
-        <View style={styles.problem}>
-          <Ionicons name="alert-circle-outline" size={20} color={colors.noticeText} />
-          <Text style={styles.problemText}>{problemText[lastProblem]}</Text>
+      {shown && (
+        <View style={[styles.notice, shown.tone === 'problem' ? styles.problem : styles.info]}>
+          <Ionicons
+            name={shown.icon}
+            size={20}
+            color={shown.tone === 'problem' ? colors.noticeText : colors.pine}
+          />
+          <Text style={[styles.noticeText, shown.tone === 'problem' && styles.problemText]}>
+            {shown.text}
+          </Text>
         </View>
       )}
 
@@ -94,20 +137,30 @@ const styles = StyleSheet.create({
   content: {
     padding: 20,
   },
-  problem: {
+  notice: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
     marginBottom: 20,
     padding: 12,
     borderRadius: radius.control,
+  },
+  problem: {
     backgroundColor: colors.noticeTint,
   },
-  problemText: {
+  info: {
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.line,
+    backgroundColor: colors.surface,
+  },
+  noticeText: {
     flex: 1,
     fontFamily: fonts.medium,
     fontSize: 14,
     lineHeight: 20,
+    color: colors.ink,
+  },
+  problemText: {
     color: colors.noticeText,
   },
   title: {

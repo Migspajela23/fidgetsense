@@ -1,15 +1,10 @@
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { formatDuration, formatIPI, formatStart, NO_READING } from '@/components/format';
 import { Panel } from '@/components/Panel';
 import { Reading } from '@/components/Reading';
-import { SampleDataTag } from '@/components/SampleDataTag';
-import { StressLabelTag } from '@/components/StressLabelTag';
-import {
-  averageIPISeconds,
-  percentTimeRelaxed,
-  predominantLabel,
-  sampleSessions,
-} from '@/data/sampleSessions';
+import { useDevice } from '@/data/DeviceProvider';
+import { averageIPI, sessionDuration, totalClicks, type Session } from '@/data/session';
 import { colors, fonts } from '@/theme';
 
 function Stat({ label, value }: { label: string; value: string }) {
@@ -21,39 +16,60 @@ function Stat({ label, value }: { label: string; value: string }) {
   );
 }
 
+function SessionRow({ session, first }: { session: Session; first: boolean }) {
+  const start = formatStart(session.startedAt);
+  const duration = formatDuration(sessionDuration(session));
+  const ipi = formatIPI(averageIPI(session.epochs));
+  const clicks = totalClicks(session.epochs);
+  const spokenIPI = ipi === NO_READING ? 'none' : ipi;
+
+  return (
+    <View
+      style={[styles.session, !first && styles.sessionDivider]}
+      accessible
+      accessibilityLabel={`Session ${session.id}, ${start}, ${duration}, average interval ${spokenIPI}, ${clicks} clicks`}>
+      <Text style={styles.sessionDate}>{start}</Text>
+      <View style={styles.stats}>
+        <Stat label="Duration" value={duration} />
+        <Stat label="Avg IPI" value={ipi} />
+        <Stat label="Clicks" value={clicks.toLocaleString('en-US')} />
+      </View>
+    </View>
+  );
+}
+
 export default function SessionsScreen() {
+  const { sessions } = useDevice();
+
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
       <Text style={styles.title} accessibilityRole="header">
         Session history
       </Text>
       <Text style={styles.subtitle}>All recorded sessions</Text>
-      <SampleDataTag />
 
       <View style={styles.summary}>
-        <Reading label="Sessions" value={String(sampleSessions.length)} unit="recorded" />
-        <Reading
-          label="Time Relaxed"
-          value={`${percentTimeRelaxed(sampleSessions)}%`}
-          unit="across sessions"
-        />
+        <Reading label="Sessions" value={String(sessions.length)} unit="recorded" />
+        {/* Sessions get Relaxed/Stressed labels with the provisional rule. */}
+        <Reading label="Time Relaxed" value={NO_READING} unit="across sessions" />
       </View>
 
-      <Panel>
-        {sampleSessions.map((session, index) => (
-          <View key={session.id} style={[styles.session, index > 0 && styles.sessionDivider]}>
-            <View style={styles.sessionHeading}>
-              <Text style={styles.sessionDate}>{`${session.date} · ${session.start}`}</Text>
-              <StressLabelTag label={predominantLabel(session)} />
-            </View>
-            <View style={styles.stats}>
-              <Stat label="Duration" value={`${session.durationMinutes} min`} />
-              <Stat label="Avg IPI" value={`${averageIPISeconds(session).toFixed(2)}s`} />
-              <Stat label="Clicks" value={session.totalClicks.toLocaleString('en-US')} />
-            </View>
-          </View>
-        ))}
-      </Panel>
+      {sessions.length === 0 ? (
+        <Panel style={styles.empty}>
+          <Text style={styles.emptyTitle}>No sessions yet.</Text>
+          <Text style={styles.emptyText}>
+            {
+              "A session starts when you connect FidgetSense. Sessions shorter than 30 seconds aren't saved, and sessions are cleared when the app closes."
+            }
+          </Text>
+        </Panel>
+      ) : (
+        <Panel>
+          {sessions.map((session, index) => (
+            <SessionRow key={session.id} session={session} first={index === 0} />
+          ))}
+        </Panel>
+      )}
     </ScrollView>
   );
 }
@@ -82,6 +98,21 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: 12,
   },
+  empty: {
+    gap: 6,
+    padding: 16,
+  },
+  emptyTitle: {
+    fontFamily: fonts.medium,
+    fontSize: 16,
+    color: colors.ink,
+  },
+  emptyText: {
+    fontFamily: fonts.regular,
+    fontSize: 14,
+    lineHeight: 20,
+    color: colors.muted,
+  },
   session: {
     gap: 12,
     padding: 16,
@@ -90,14 +121,7 @@ const styles = StyleSheet.create({
     borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: colors.line,
   },
-  sessionHeading: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 8,
-  },
   sessionDate: {
-    flexShrink: 1,
     fontFamily: fonts.medium,
     fontSize: 15,
     color: colors.ink,

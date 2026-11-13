@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
 
-import type { SampleMinute } from '@/data/sampleSessions';
+import type { SampleMinute } from '@/data/sampleReport';
 import { colors, fonts } from '@/theme';
 
 import { Panel } from './Panel';

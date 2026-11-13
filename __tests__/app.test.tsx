@@ -34,10 +34,7 @@ describe('app shell', () => {
     await fireEvent.press(await tab('Log'));
 
     expect(await screen.findByText('Session history')).toBeTruthy();
-    expect(screen.getByText('Sample data')).toBeTruthy();
-    expect(screen.getByLabelText('Sessions: 6 recorded')).toBeTruthy();
-    expect(screen.getByLabelText('Time Relaxed: 61% across sessions')).toBeTruthy();
-    expect(screen.getByText('Nov 5, 2026 · 2:30 PM')).toBeTruthy();
+    expect(screen.getByText('No sessions yet.')).toBeTruthy();
     expect(screen).toHavePathname('/sessions');
   });
 

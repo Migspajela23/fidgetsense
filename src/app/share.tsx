@@ -5,7 +5,7 @@ import { Panel } from '@/components/Panel';
 import { SampleDataTag } from '@/components/SampleDataTag';
 import { ClickFrequencyBars, StressTimeline } from '@/components/SessionCharts';
 import { StressLabelTag } from '@/components/StressLabelTag';
-import { predominantLabel, sampleReport, sampleThreshold } from '@/data/sampleSessions';
+import { samplePredominantLabel, sampleReport, sampleThreshold } from '@/data/sampleReport';
 import { colors, fonts, radius } from '@/theme';
 
 function Fact({ label, first, children }: { label: string; first?: boolean; children: ReactNode }) {
@@ -39,7 +39,7 @@ export default function ShareScreen() {
           <Text style={styles.factValue}>{`${session.durationMinutes} min`}</Text>
         </Fact>
         <Fact label="Predominant label">
-          <StressLabelTag label={predominantLabel(session)} />
+          <StressLabelTag label={samplePredominantLabel} />
         </Fact>
       </Panel>
 
