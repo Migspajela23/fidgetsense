@@ -26,7 +26,7 @@ It is an undergraduate Computer Engineering thesis project at Lyceum of the Phil
 - **Not a diagnostic tool.** A non-diagnostic notice appears at launch. FidgetSense is for research and informational purposes only.
 - **No accounts, no backend, no cloud.** A login screen was considered and rejected.
 - **The app is not a data collection tool.** Training data is collected over USB serial to a laptop.
-- **Two stress labels:** Relaxed and Stressed.
+- **Two stress labels:** Relaxed and Stressed. The Figma brief's 0–100 score, three stages and patient code were dropped. A session summary can also read "Mixed" or "Calibration only".
 - **The current rule is provisional.** The first 60 s of a session is a baseline, then an epoch at 1.5× baseline CF or more is Stressed. The 1.5× threshold is arbitrary, and "Provisional — not a trained model" must always be shown on Monitor. A Random Forest replaces the rule later.
 - **Reports don't identify the device.** They use a random device label, not the Bluetooth MAC address.
 - **Pairing happens in Android Bluetooth settings**, not inside the app.
@@ -37,7 +37,7 @@ It is an undergraduate Computer Engineering thesis project at Lyceum of the Phil
 
 - **Honest about certainty.** Never make a reading look more precise or more clinical than the method behind it.
 - **Never rely on colour alone.** Stress state always has an icon and text as well.
-- **Show absence plainly.** Use "—" when a value is undefined. Log and Export currently show sample data, always tagged "Sample data". Real sessions replace it in ticket 3, with "No sessions yet." as the empty state.
+- **Show absence plainly.** Use "—" when a value is undefined. Log shows real sessions, with "No sessions yet." when there are none. Export still shows a sample report, tagged "Sample data", until ticket 6.
 - **Clinical in appearance, calm in use.** No emoji, and nothing that competes with the readings.
 - **The Figma Make project is the wireframe.** It sets structure, not the visual design, which is in `DESIGN.md`.
 
@@ -50,6 +50,5 @@ It is an undergraduate Computer Engineering thesis project at Lyceum of the Phil
 
 ## Open questions
 
-- **Handoff versus Figma design for tickets 3–6.** This file records the handoff's decisions. The Figma brief predates them and asks for a 0–100 stress score, three stress stages and a patient code. Those aren't confirmed as dropped.
 - **Brand voice** hasn't been defined beyond the clinical appearance above.
 - **Accessibility target:** the only stated rule is not using colour alone. No WCAG level has been chosen.

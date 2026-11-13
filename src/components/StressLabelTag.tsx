@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { StyleSheet, Text, View } from 'react-native';
 
-import type { StressLabel } from '@/data/sampleSessions';
+import type { StressLabel } from '@/data/session';
 import { colors, fonts } from '@/theme';
 
 const appearance = {

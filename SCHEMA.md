@@ -52,50 +52,68 @@ connect(deviceId: string, listener: { onEpoch(epoch: Epoch): void; onDisconnect(
 | `device` | `PairedDevice \| null` | |
 | `latestEpoch` | `Epoch \| null` | `null` until the first reading |
 | `totalClicks` | `number` | Since this connection started |
-| `lastProblem` | `'disconnected' \| 'connect-failed' \| null` | Shown on Connect |
+| `notice` | `ConnectNotice \| null` | Shown on Connect: `disconnected` or `ended` (each with whether the session was `saved`, `too-short` or `none`), or `connect-failed` |
 
-### Sample data — `src/data/sampleSessions.ts`
+The provider also exposes `sessions` (saved `Session`s, newest first), `connect()` and `endSession()`.
 
-Temporary, deleted in ticket 3.
+### Sample report — `src/data/sampleReport.ts`
 
-`SampleSession`: `id`, `date`, `start` (display strings), `durationMinutes`, `totalClicks`, `relaxedPercent`.
+Temporary, used only by Export and deleted in ticket 6.
+
+`sampleReport`: one made-up session (`id`, `date`, `start`, `durationMinutes`, `relaxedPercent`), a `deviceLabel`, and `minutes`.
 
 `SampleMinute`: `label` (`'Relaxed' | 'Stressed' | 'Calibrating'`), `clicksPerMinute`.
 
-Derived values: predominant label is Relaxed when `relaxedPercent ≥ 50`; average IPI is `durationMinutes × 60 / totalClicks` seconds; time Relaxed across sessions is weighted by duration.
+These are made-up values, not calculated with the definitions below.
 
-## Planned
+### `Session` — `src/data/session.ts`
 
-### `Session` — ticket 3 (in memory)
+Built in ticket 3. Kept in memory, newest first.
 
 | Field | Type | Notes |
 | --- | --- | --- |
-| `id` | `string` | Shown on the report, e.g. `S-0007` |
-| `deviceLabel` | `string` | Random label for reports, never the MAC address or advertised name |
-| `startedAt` | `number` | Phone clock, ms since epoch |
-| `endedAt` | `number \| null` | `null` while recording |
+| `id` | `string` | `S-0001`, `S-0002`… in the order sessions are saved |
+| `deviceLabel` | `string` | Random per session, e.g. `Device K7QX`. Never the MAC address or advertised name |
+| `startedAt` | `number` | Phone clock when connecting started, ms since 1970 |
+| `endedAt` | `number` | Phone clock when the session ended |
 | `endReason` | `'user' \| 'disconnected'` | |
 | `epochs` | `SessionEpoch[]` | |
 
-### `SessionEpoch` — ticket 3, extended in tickets 4 and B2
+`SessionEpoch` = `Epoch` plus `receivedAt`, the phone clock when the reading arrived. `epochSeq` is kept so B2 can find gaps and restarts. Ticket 4 adds `label`.
+
+Sessions shorter than 30 s (`MIN_SESSION_MS`) are discarded.
+
+### Derived session values — `src/data/session.ts`
+
+| Value | Definition |
+| --- | --- |
+| Duration | `endedAt − startedAt` |
+| Total clicks | Sum of `round(meanCF × 5)` over the epochs |
+| Average IPI | Mean of `meanIPI_ms` weighted by each epoch's intervals (presses − 1). Epochs with a NaN IPI are skipped; NaN if no epoch has an interval. Intervals that span two epochs aren't measured |
+
+## Planned
+
+### `SessionEpoch` additions — tickets 4 and B2
 
 | Field | Type | Notes |
 | --- | --- | --- |
-| `receivedAt` | `number` | Phone clock when the reading arrived |
-| `epochSeq` | `number` | Kept so B2 can find gaps and restarts |
-| `meanCF`, `meanIPI_ms`, `ipiSD_ms`, `ipiCV` | `number` | Copied from `Epoch` |
 | `label` | `'Calibrating' \| 'Relaxed' \| 'Stressed'` | Added in ticket 4 |
 
-Rules: sessions shorter than 30 s are discarded. In B2, a forward jump in `epochSeq` adds gap entries counted per session, and a backward jump records a device restart.
+In B2, a forward jump in `epochSeq` adds gap entries counted per session, and a backward jump records a device restart.
 
 ### Derived session values — ticket 4
 
 | Value | Definition |
 | --- | --- |
 | Baseline CF | Mean `meanCF` over the first 60 s (12 epochs) |
-| Label | `Stressed` when `meanCF / baseline ≥ 1.5`, otherwise `Relaxed`; `Calibrating` during the baseline |
-| Predominant label | The label covering more labelled epochs |
-| Time Relaxed | Relaxed epochs ÷ labelled epochs, excluding Calibrating and gaps |
+| Minimum baseline | 20 clicks/min (`1/3` click/s). If the baseline is lower, calibration continues 5 s at a time until the mean of the latest 12 epochs reaches it |
+| Label | `Stressed` when `meanCF / baseline ≥ 1.5`, otherwise `Relaxed`; `Calibrating` until the baseline is set |
+| Labelled epoch | An epoch labelled `Relaxed` or `Stressed`. Calibrating epochs and gaps are not labelled |
+| Predominant label | Whichever of Relaxed or Stressed covers more labelled epochs; `Mixed` on an exact tie; `Calibration only` when the session has no labelled epochs |
+| Time Relaxed (session) | Relaxed epochs ÷ labelled epochs |
+| Time Relaxed (Log summary) | Relaxed epochs ÷ labelled epochs, pooled across all sessions. Calibration-only sessions add nothing |
+
+So the predominant label has four values: `Relaxed`, `Stressed`, `Mixed`, `Calibration only`. Only Relaxed and Stressed are stress labels; the other two are shown with their own icon and text.
 
 ### Storage — Step 2
 

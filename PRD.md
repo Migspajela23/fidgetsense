@@ -10,7 +10,7 @@ Show an adult with ADHD, while they fidget with the FidgetSense device, whether 
 
 | Release | Scope | Status |
 | --- | --- | --- |
-| Step 1: UI MVP | All screens on a simulated device, for the thesis progress check | Tickets 1–2 done, 3–6 to do |
+| Step 1: UI MVP | All screens on a simulated device, for the thesis progress check | Tickets 1–3 done, 4–6 to do |
 | Step 2: real device | Bluetooth (B1–B3), session storage, report export, Random Forest | Not started |
 
 ## Requirements
@@ -42,29 +42,30 @@ Status: **Done**, **Partial**, **To do**. Ticket numbers match `docs/HANDOFF.md`
 | M2 | Show connection status and device name | Done |
 | M3 | Show CF in clicks/min, average IPI and total clicks, updating every 5 s | Done |
 | M4 | Show "—" for IPI when an epoch has fewer than 2 presses | Done |
-| M5 | Show "Calibrating…" for the first 60 s, then Relaxed or Stressed with an icon and text | To do: ticket 4 |
-| M6 | Gauge of current CF relative to baseline, 0–3×, Stressed zone from 1.5× | To do: ticket 4 |
+| M5 | Show "Calibrating…" with a 60 s countdown, then Relaxed or Stressed with an icon and text | To do: ticket 4 |
+| M6 | Gauge of current CF relative to baseline, 0–3×, Stressed zone from 1.5×. Empty during calibration | To do: ticket 4 |
+| M10 | If the baseline is under 20 clicks/min, keep calibrating and ask the user to keep clicking | To do: ticket 4 |
 | M7 | Always show "Provisional — not a trained model" | To do: ticket 4 |
 | M8 | Live CF graph | To do: ticket 5 |
-| M9 | End session button | To do: ticket 3 |
+| M9 | End session button | Done |
 
 ### Sessions
 
 | ID | Requirement | Status |
 | --- | --- | --- |
-| S1 | A session starts on connect and ends on disconnect or End session | To do: ticket 3 |
-| S2 | Discard sessions shorter than 30 s | To do: ticket 3 |
-| S3 | Keep sessions in memory; a reload clears them | To do: ticket 3 |
-| S4 | Save each epoch's `epoch_seq` | To do: ticket 3 |
+| S1 | A session starts on connect and ends on disconnect or End session | Done |
+| S2 | Discard sessions shorter than 30 s, and say so | Done |
+| S3 | Keep sessions in memory; a reload clears them | Done |
+| S4 | Save each epoch's `epoch_seq` | Done |
 
 ### Log
 
 | ID | Requirement | Status |
 | --- | --- | --- |
-| G1 | Summary: session count and % time Relaxed | Partial: sample data |
-| G2 | History: date, start, duration, average IPI, total clicks, predominant label | Partial: sample data |
-| G3 | "No sessions yet." when there are none | To do: ticket 3 |
-| G4 | Tag sample data as "Sample data" until real sessions exist | Done |
+| G1 | Summary: session count and % time Relaxed, counted over labelled epochs (see `SCHEMA.md`) | Partial: count done; % time Relaxed in ticket 4 |
+| G2 | History: date, start, duration, average IPI, total clicks, predominant label (Relaxed, Stressed, Mixed or Calibration only) | Partial: label in ticket 4 |
+| G3 | "No sessions yet." when there are none | Done |
+| G4 | Tag sample data as "Sample data" until real data exists | Done; only Export has sample data now |
 
 ### Export (Share)
 
@@ -105,8 +106,6 @@ Status: **Done**, **Partial**, **To do**. Ticket numbers match `docs/HANDOFF.md`
 
 ## Open questions
 
-- Handoff versus Figma brief for tickets 4 and 6: CF-ratio gauge and two labels, or a 0–100 score, three stages and a patient code.
-- Whether to add `Classifier` contract tests (Seam 2).
 - The epoch labelling plan for training data.
 - EAS or local build for B1.
 - Bluetooth UUIDs and the firmware debounce window.

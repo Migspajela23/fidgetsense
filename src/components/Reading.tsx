@@ -2,9 +2,10 @@ import { StyleSheet, Text } from 'react-native';
 
 import { colors, fonts } from '@/theme';
 
+import { NO_READING } from './format';
 import { Panel } from './Panel';
 
-export const NO_READING = '—';
+export { NO_READING };
 
 type Props = {
   label: string;
@@ -12,7 +13,7 @@ type Props = {
   unit: string;
 };
 
-/** One labelled number on Monitor, read out by screen readers as a single item. */
+/** One labelled number, read out by screen readers as a single item. */
 export function Reading({ label, value, unit }: Props) {
   const spoken = value === NO_READING ? 'no reading' : `${value} ${unit}`;
   return (
