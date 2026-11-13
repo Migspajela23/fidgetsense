@@ -58,6 +58,7 @@ type RecordingSession = {
   startedAt: number;
   epochs: SessionEpoch[];
   classifier: SessionClassifier;
+  baselineCF: number | null;
 };
 
 type DeviceContextValue = DeviceState & {
@@ -99,6 +100,7 @@ export function DeviceProvider({ children }: PropsWithChildren) {
         endedAt,
         endReason,
         epochs: [...current.epochs],
+        baselineCF: current.baselineCF,
       };
       setSessions((saved) => [session, ...saved]);
       return 'saved';
@@ -114,6 +116,7 @@ export function DeviceProvider({ children }: PropsWithChildren) {
         startedAt: clock.now(),
         epochs: [],
         classifier: classifier.startSession(),
+        baselineCF: null,
       };
       try {
         connection.current = await source.connect(device.id, {
@@ -125,6 +128,9 @@ export function DeviceProvider({ children }: PropsWithChildren) {
                 ? { ...epoch, receivedAt: clock.now(), label: classification.label }
                 : null;
             if (session && sessionEpoch) session.epochs.push(sessionEpoch);
+            if (session && classification && classification.label !== 'Calibrating') {
+              session.baselineCF = classification.baselineCF;
+            }
             setState((current) => ({
               ...current,
               latestEpoch: epoch,

@@ -23,7 +23,42 @@ export type Session = {
   endedAt: number;
   endReason: 'user' | 'disconnected';
   epochs: SessionEpoch[];
+  /** Clicks per second set by calibration; null if the session ended while calibrating. */
+  baselineCF: number | null;
 };
+
+/** One mark on a report chart: a run of epochs summarised. */
+export type ReportBin = {
+  label: EpochLabel | 'Mixed';
+  clicksPerMinute: number;
+};
+
+/** Sessions up to 3 minutes show one mark per 5 s epoch; longer ones one per minute. */
+const PER_EPOCH_LIMIT = 36;
+const EPOCHS_PER_MINUTE = 60 / EPOCH_SECONDS;
+
+/**
+ * Groups a session's epochs into chart marks. Each mark takes its most common label;
+ * a tie between Relaxed and Stressed is Mixed, and a tie with Calibrating goes to the
+ * stress label.
+ */
+export function reportBins(epochs: SessionEpoch[]): { bins: ReportBin[]; binSeconds: number } {
+  const size = epochs.length <= PER_EPOCH_LIMIT ? 1 : EPOCHS_PER_MINUTE;
+  const bins: ReportBin[] = [];
+  for (let start = 0; start < epochs.length; start += size) {
+    const group = epochs.slice(start, start + size);
+    const counts = { Calibrating: 0, Relaxed: 0, Stressed: 0 };
+    for (const epoch of group) counts[epoch.label] += 1;
+    const top = Math.max(counts.Relaxed, counts.Stressed);
+    let label: ReportBin['label'];
+    if (top === 0 || counts.Calibrating > top) label = 'Calibrating';
+    else if (counts.Relaxed === counts.Stressed) label = 'Mixed';
+    else label = counts.Relaxed > counts.Stressed ? 'Relaxed' : 'Stressed';
+    const meanCF = group.reduce((sum, epoch) => sum + epoch.meanCF, 0) / group.length;
+    bins.push({ label, clicksPerMinute: Math.round(meanCF * 60) });
+  }
+  return { bins, binSeconds: size * EPOCH_SECONDS };
+}
 
 export const clicksIn = (epoch: Epoch) => Math.round(epoch.meanCF * EPOCH_SECONDS);
 

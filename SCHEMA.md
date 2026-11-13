@@ -56,16 +56,6 @@ connect(deviceId: string, listener: { onEpoch(epoch: Epoch): void; onDisconnect(
 
 The provider also exposes `sessions` (saved `Session`s, newest first), `connect()` and `endSession()`.
 
-### Sample report — `src/data/sampleReport.ts`
-
-Temporary, used only by Export and deleted in ticket 6.
-
-`sampleReport`: one made-up session (`id`, `date`, `start`, `durationMinutes`, `relaxedPercent`), a `deviceLabel`, and `minutes`.
-
-`SampleMinute`: `label` (`'Relaxed' | 'Stressed' | 'Calibrating'`), `clicksPerMinute`.
-
-These are made-up values, not calculated with the definitions below.
-
 ### `Session` — `src/data/session.ts`
 
 Built in ticket 3. Kept in memory, newest first.
@@ -78,6 +68,7 @@ Built in ticket 3. Kept in memory, newest first.
 | `endedAt` | `number` | Phone clock when the session ended |
 | `endReason` | `'user' \| 'disconnected'` | |
 | `epochs` | `SessionEpoch[]` | |
+| `baselineCF` | `number \| null` | Clicks per second set by calibration; `null` if the session ended while calibrating. Used for the report's Stressed line |
 
 `SessionEpoch` = `Epoch` plus `receivedAt`, the phone clock when the reading arrived. `epochSeq` is kept so B2 can find gaps and restarts. Since ticket 4 it also carries `label`: `'Calibrating' | 'Relaxed' | 'Stressed'`, from the classifier.
 
@@ -89,6 +80,7 @@ Sessions shorter than 30 s (`MIN_SESSION_MS`) are discarded.
 | --- | --- |
 | Duration | `endedAt − startedAt` |
 | Total clicks | Sum of `round(meanCF × 5)` over the epochs |
+| Report marks | `reportBins()`: one mark per epoch for sessions up to 36 epochs (3 minutes), otherwise one per 12 epochs (1 minute). A mark takes its most common label; a Relaxed–Stressed tie is `Mixed`, and a tie with Calibrating goes to the stress label. CF is the mean of its epochs |
 | Average IPI | Mean of `meanIPI_ms` weighted by each epoch's intervals (presses − 1). Epochs with a NaN IPI are skipped; NaN if no epoch has an interval. Intervals that span two epochs aren't measured |
 
 ## Planned

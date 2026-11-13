@@ -34,7 +34,7 @@ Sources used: the manuscript `Smart-Tactile-Fidget-Device-REVISED-3-21.docx`, an
 
 - Screens only, viewed in a **laptop browser** (`npx expo start --web`) or on a phone in **Expo Go**. No real BLE, no ML. On the home Wi-Fi the phone can't reach the laptop; use the phone's hotspot and set `REACT_NATIVE_PACKAGER_HOSTNAME` to the laptop's Wi-Fi address.
 - A **simulated device** emits a feature vector every 5 s and includes one staged disconnect.
-- **Sample report for now.** Export shows a made-up report tagged "Sample data", from `src/data/sampleReport.ts`, until ticket 6. Log shows real sessions since ticket 3, and reads "No sessions yet." when empty.
+- **No sample data.** Log and Export show real sessions only, with empty states when there are none.
 - **No demo speed-up control.** Sessions run in real time.
 - **Sessions are in memory only.** A page refresh clears them (the user declined local storage).
 - **Connect screen:** "Pair FidgetSense in Bluetooth settings first", an Open Bluetooth settings button (no-op on web), and a list of paired devices (simulated).
@@ -81,7 +81,7 @@ Note: `flutter_blue_plus` changed to a licence requiring payment for for-profit 
 3. **Sessions: start / end / discard / review.** Blocked by: 2. A session starts on connect and ends on disconnect or End session, with no reconnecting yet. Sessions under 30 s are discarded. **Save each epoch's `epoch_seq`** with the session so B2 can find gaps. Real sessions replace the sample data on Log. **DONE.**
 4. **Provisional Relaxed/Stressed rule.** Blocked by: 3. Calibrating with a countdown and the 20 clicks/min minimum baseline, the 1.5× rule behind a `Classifier` interface with contract tests, icon + text label, provisional tag, gauge (empty while calibrating); predominant label (incl. Mixed and Calibration only) and % Relaxed on Sessions. **DONE.**
 5. **Live CF graph on Monitor.** Blocked by: 2. **DONE.**
-6. **Share placeholder report.** Blocked by: 1. Built from a real session instead of sample data; the Share report button stays inert.
+6. **Share placeholder report.** Blocked by: 1. Built from a real session instead of sample data; the Share report button stays inert. **DONE.**
 
 None of tickets 3–6 includes sending data from the ESP32.
 
@@ -95,14 +95,14 @@ The firmware side (Bluetooth service, bonding, payload, naming, debounce) is tra
 
 No issue tracker is configured. Publishing tickets needs `/setup-matt-pocock-skills` first.
 
-## Repo status (tickets 1–5 done)
+## Repo status (tickets 1–6 done: Step 1 complete)
 
 On GitHub as the private repo `Migspajela23/fidgetsense`, branch `main`.
 
 - Expo SDK 58, React Native 0.88, React 19.3, TypeScript 6, expo-router 58.
-- Screens: Connect, Monitor (Live), Sessions (Log) and Share (Export), plus the launch notice. Log and Export show tagged sample data.
+- Screens: Connect, Monitor (Live), Sessions (Log) and Share (Export), plus the launch notice. Log and Export show real sessions; tapping a session in Log opens its report.
 - Structure, data shapes, requirements, design and working rules are in `ARCHITECTURE.md`, `SCHEMA.md`, `PRD.md`, `DESIGN.md` and `RULES.md`.
-- `npm test` (42 tests), `npm run typecheck` and `npm run lint` pass, and the web, Android and iOS bundles build.
+- `npm test` (50 tests), `npm run typecheck` and `npm run lint` pass, and the web, Android and iOS bundles build.
 - Expo's template LICENSE was removed. `AGENTS.md` (Expo's agent guidance) and `.claude/settings.json` are kept.
 
 Gotchas found:
@@ -135,7 +135,7 @@ Gotchas found:
 - Choose how B1 is built: EAS (recommended, needs a free Expo account) or locally with Android Studio.
 - Assign the Bluetooth service and characteristic UUIDs, and the firmware debounce window.
 - Revisit the low-baseline rule: after a slow start, the baseline sits just above 20 clicks/min, so normal clicking can then read as Stressed (see `SCHEMA.md`).
-- Next build step: **ticket 6**.
+- Step 1 is complete. Next: flash and test the firmware, then **B1** (choose EAS or a local build first).
 
 ## Working preferences
 

@@ -1,6 +1,6 @@
 # FidgetSense architecture
 
-How the app is put together, as of tickets 1–2 plus the design and sample-data work. Data shapes are in `SCHEMA.md`, product requirements in `PRD.md`, and the device protocol in `docs/ble-protocol.md`.
+How the app is put together, as of tickets 1–6, the end of the Step 1 UI MVP. Data shapes are in `SCHEMA.md`, product requirements in `PRD.md`, and the device protocol in `docs/ble-protocol.md`.
 
 ## Overview
 
@@ -38,7 +38,7 @@ src/
     sessions.tsx  Session history, tab label "Log"
     share.tsx     Report, tab label "Export"
   components/     Presentational pieces: Panel, Reading, charts, tags, header, notice
-  data/           DataSource interface, simulator, clock, DeviceProvider, sample data
+  data/           DataSource interface, simulator, clock, classifier, sessions, DeviceProvider
   theme.ts        Design tokens (see DESIGN.md)
 test-support/     Scripted data source, manual clock, renderApp helper
 __tests__/        Whole-app tests
@@ -81,9 +81,9 @@ Non-route code stays out of `src/app/`. The `ios/` and `android/` folders are ge
 
 After a reconnect the script repeats with no further disconnects.
 
-## Sample data
+## Reports
 
-Export reads a made-up report from `src/data/sampleReport.ts` and shows a "Sample data" tag. Ticket 6 builds the report from a real session and deletes the file. Log has shown real sessions since ticket 3.
+Export shows the session given by its `session` route parameter, or the latest one. Tapping a session in Log opens `/share?session=<id>`. The charts come from `reportBins()`, which keeps one mark per epoch up to 3 minutes and groups longer sessions by minute. No sample data remains.
 
 ## Testing
 
@@ -100,7 +100,7 @@ Export reads a made-up report from `src/data/sampleReport.ts` and shows a "Sampl
 | 3 | **Done.** Sessions are kept in `DeviceProvider`: they start on connect, end on disconnect or End session, and keep each epoch with its `epochSeq`. In memory only. |
 | 4 | **Done.** A `Classifier` interface with contract tests (Seam 2), in `src/data/classifier.ts`. The provisional 1.5× rule implements it, and the Random Forest replaces it in Step 2. Calibration and labelling follow the definitions in `SCHEMA.md`. |
 | 5 | **Done.** `DeviceProvider` keeps the current session's epochs in state as `sessionEpochs`, and `LiveFrequencyChart` draws the last 36 of them. |
-| 6 | The report reads a real session. |
+| 6 | **Done.** The report reads a real session, with the baseline stored on the session for the Stressed line. |
 | B1 | EAS development build, Android Bluetooth permissions, real paired-device list. |
 | B2 | A Bluetooth `DataSource` using `react-native-ble-plx`: decodes the payload, timestamps with the phone clock, records gaps and restarts. |
 | B3 | A 30 s reconnect inside the Bluetooth source or provider, keeping the session going. |

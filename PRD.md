@@ -10,7 +10,7 @@ Show an adult with ADHD, while they fidget with the FidgetSense device, whether 
 
 | Release | Scope | Status |
 | --- | --- | --- |
-| Step 1: UI MVP | All screens on a simulated device, for the thesis progress check | Tickets 1–5 done, 6 to do |
+| Step 1: UI MVP | All screens on a simulated device, for the thesis progress check | Done: tickets 1–6 |
 | Step 2: real device | Bluetooth (B1–B3), session storage, report export, Random Forest | Not started |
 
 ## Requirements
@@ -65,17 +65,18 @@ Status: **Done**, **Partial**, **To do**. Ticket numbers match `docs/HANDOFF.md`
 | G1 | Summary: session count and % time Relaxed, counted over labelled epochs (see `SCHEMA.md`) | Done |
 | G2 | History: date, start, duration, average IPI, total clicks, predominant label (Relaxed, Stressed, Mixed or Calibration only) | Done |
 | G3 | "No sessions yet." when there are none | Done |
-| G4 | Tag sample data as "Sample data" until real data exists | Done; only Export has sample data now |
+| G4 | Tag sample data as "Sample data" until real data exists | Done; no sample data remains |
+| G5 | Tapping a session opens its report | Done |
 
 ### Export (Share)
 
 | ID | Requirement | Status |
 | --- | --- | --- |
-| E1 | Report: session ID, random device label, duration, predominant label | Partial: sample data |
-| E2 | Stress timeline and CF bar chart | Partial: sample data |
+| E1 | Report: session ID, date, random device label, duration, predominant label, % time Relaxed. Latest session by default | Done |
+| E2 | Stress timeline and CF bar chart: one mark per 5 s up to 3 minutes, then one per minute | Done |
 | E3 | State the result is provisional and not diagnostic | Done |
 | E4 | Share report button | Partial: inert until Step 2 |
-| E5 | Never include the Bluetooth MAC address | Done for sample data; to verify in ticket 6 |
+| E5 | Never include the Bluetooth MAC address | Done: the report uses a random label per session |
 
 ### Real device (Step 2)
 
@@ -93,7 +94,7 @@ Status: **Done**, **Partial**, **To do**. Ticket numbers match `docs/HANDOFF.md`
 
 - **Privacy:** no accounts, no network calls, nothing leaves the phone except a report the user chooses to share.
 - **Accessibility:** stress state never by colour alone; screen readers get one label per reading; touch targets at least 48 tall.
-- **Honesty:** sample data is always tagged; the provisional rule is always labelled.
+- **Honesty:** the provisional rule is always labelled, and any future sample data must be tagged.
 - **Platforms:** Android phones; web for review; iPhone for UI preview only.
 
 ## Out of scope
