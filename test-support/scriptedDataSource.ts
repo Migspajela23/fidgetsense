@@ -1,22 +1,45 @@
-import type { DataSource, DeviceListener, Epoch, PairedDevice } from '@/data/dataSource';
+import type {
+  DataSource,
+  DeviceListener,
+  DiscoveryEvent,
+  DiscoveryProblem,
+  Epoch,
+  NearbyDevice,
+} from '@/data/dataSource';
 
-export const scriptedDevice: PairedDevice = { id: 'scripted-1', name: 'FidgetSense-TEST' };
+export const scriptedDevice: NearbyDevice = { id: 'scripted-1', name: 'FidgetSense-TEST' };
 
 /** A data source whose every event is triggered by the test. */
-export function createScriptedDataSource(devices: PairedDevice[] = [scriptedDevice]) {
+export function createScriptedDataSource(devices: NearbyDevice[] = [scriptedDevice]) {
   let listener: DeviceListener | null = null;
-  let shouldFailConnect = false;
+  let discoveryListener: ((event: DiscoveryEvent) => void) | null = null;
+  let nextConnectError: Error | null = null;
 
   const source: DataSource & {
+    findDevice(device: NearbyDevice): void;
+    reportProblem(problem: DiscoveryProblem): void;
     emitEpoch(epoch: Partial<Epoch>): void;
     dropConnection(): void;
-    failNextConnect(): void;
+    failNextConnect(error?: Error): void;
   } = {
-    listPairedDevices: async () => devices,
+    discover(onEvent) {
+      discoveryListener = onEvent;
+      for (const device of devices) onEvent({ kind: 'found', device });
+      return () => {
+        discoveryListener = null;
+      };
+    },
+    findDevice(device) {
+      discoveryListener?.({ kind: 'found', device });
+    },
+    reportProblem(problem) {
+      discoveryListener?.({ kind: 'problem', problem });
+    },
     connect: async (_deviceId, deviceListener) => {
-      if (shouldFailConnect) {
-        shouldFailConnect = false;
-        throw new Error('scripted connection failure');
+      if (nextConnectError) {
+        const error = nextConnectError;
+        nextConnectError = null;
+        throw error;
       }
       listener = deviceListener;
       return {
@@ -39,8 +62,8 @@ export function createScriptedDataSource(devices: PairedDevice[] = [scriptedDevi
       listener?.onDisconnect();
       listener = null;
     },
-    failNextConnect() {
-      shouldFailConnect = true;
+    failNextConnect(error = new Error('scripted connection failure')) {
+      nextConnectError = error;
     },
   };
   return source;

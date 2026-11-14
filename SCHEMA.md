@@ -28,7 +28,7 @@ One 5-second feature vector from the device.
 
 Total clicks for an epoch are derived as `round(meanCF × 5)`.
 
-### `PairedDevice` — `src/data/dataSource.ts`
+### `NearbyDevice` — `src/data/dataSource.ts`
 
 | Field | Type | Notes |
 | --- | --- | --- |
@@ -38,18 +38,20 @@ Total clicks for an epoch are derived as `round(meanCF × 5)`.
 ### `DataSource` interface — `src/data/dataSource.ts`
 
 ```ts
-listPairedDevices(): Promise<PairedDevice[]>
+discover(listener: (event: DiscoveryEvent) => void): () => void  // returns stop
+// DiscoveryEvent = { kind: 'found'; device: NearbyDevice }
+//                | { kind: 'problem'; problem: 'bluetooth-off' | 'permission-denied' | 'unsupported' | 'scan-failed' }
 connect(deviceId: string, listener: { onEpoch(epoch: Epoch): void; onDisconnect(): void }): Promise<{ disconnect(): void }>
 ```
 
-`onDisconnect` means the device dropped the link. It isn't called after the app calls `disconnect()`.
+`onDisconnect` means the device dropped the link. It isn't called after the app calls `disconnect()`. A `connect()` that fails with a `DeviceError` has a message written for the user, which Connect shows as it is.
 
 ### `DeviceState` — `src/data/DeviceProvider.tsx`
 
 | Field | Type | Notes |
 | --- | --- | --- |
 | `status` | `'idle' \| 'connecting' \| 'connected'` | |
-| `device` | `PairedDevice \| null` | |
+| `device` | `NearbyDevice \| null` | |
 | `latestEpoch` | `Epoch \| null` | `null` until the first reading |
 | `totalClicks` | `number` | Since this connection started |
 | `notice` | `ConnectNotice \| null` | Shown on Connect: `disconnected` or `ended` (each with whether the session was `saved`, `too-short` or `none`), or `connect-failed` |

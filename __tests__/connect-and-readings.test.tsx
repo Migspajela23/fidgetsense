@@ -6,6 +6,8 @@ import { createManualClock } from '../test-support/manualClock';
 import { renderApp } from '../test-support/renderApp';
 import { createScriptedDataSource, scriptedDevice } from '../test-support/scriptedDataSource';
 
+const INSTRUCTION = "Turn on Bluetooth and your FidgetSense. It appears below when it's nearby.";
+
 const pressDevice = async (name: string | RegExp) =>
   fireEvent.press(await screen.findByRole('button', { name }));
 
@@ -18,18 +20,12 @@ async function connectScripted() {
 }
 
 describe('Connect screen', () => {
-  it('tells the user to pair first and lists paired devices', async () => {
+  it('tells the user to turn things on and lists nearby devices', async () => {
     await renderApp(createScriptedDataSource());
 
-    expect(await screen.findByText('Pair FidgetSense in Bluetooth settings first')).toBeTruthy();
+    expect(await screen.findByText(INSTRUCTION)).toBeTruthy();
     expect(await screen.findByRole('button', { name: 'Open Bluetooth settings' })).toBeTruthy();
     expect(await screen.findByRole('button', { name: scriptedDevice.name })).toBeTruthy();
-  });
-
-  it('says so when nothing is paired', async () => {
-    await renderApp(createScriptedDataSource([]));
-
-    expect(await screen.findByText('No paired devices found.')).toBeTruthy();
   });
 
   it('stays on Connect and explains when connecting fails', async () => {

@@ -11,7 +11,7 @@ Show an adult with ADHD, while they fidget with the FidgetSense device, whether 
 | Release | Scope | Status |
 | --- | --- | --- |
 | Step 1: UI MVP | All screens on a simulated device, for the thesis progress check | Done: tickets 1–6 |
-| Step 2: real device | Bluetooth (B1–B3), session storage, report export, Random Forest | Not started |
+| Step 2: real device | Bluetooth (B1–B3), session storage, report export, Random Forest | B1 built, not yet run on a phone |
 
 ## Requirements
 
@@ -27,10 +27,10 @@ Status: **Done**, **Partial**, **To do**. Ticket numbers match `docs/HANDOFF.md`
 
 | ID | Requirement | Status |
 | --- | --- | --- |
-| C1 | Tell the user to pair FidgetSense in Bluetooth settings first | Done |
-| C2 | Open Android Bluetooth settings | Partial: button exists, does nothing until B1 |
-| C3 | List paired devices whose name starts with "FidgetSense" | Partial: simulated list; filter in B1 |
-| C4 | Say so when nothing is paired | Done |
+| C1 | Tell the user to turn on Bluetooth and the device | Done |
+| C2 | Open Android Bluetooth settings | Done (Android only; untested on a phone) |
+| C3 | Scan for nearby devices advertising the FidgetSense service, named "FidgetSense…", for 15 s, with Scan again | Done; untested on a phone |
+| C4 | Say when nothing is found, Bluetooth is off, or permission is refused, with a way to try again | Done |
 | C5 | Show progress while connecting, and explain a failed connection | Done |
 | C6 | After a disconnect, return here with a notice | Done |
 
@@ -82,7 +82,7 @@ Status: **Done**, **Partial**, **To do**. Ticket numbers match `docs/HANDOFF.md`
 
 | ID | Requirement | Ticket |
 | --- | --- | --- |
-| B1 | Development build, Bluetooth permissions, real paired list, working settings button | B1 |
+| B1 | Development build config, Bluetooth permissions, scanning for real devices, working settings button | Built; the build itself and a phone test are still to do |
 | B2 | Read the 20-byte payload, handle NaN, gaps and device restarts | B2 |
 | B3 | Reconnect for 30 s and keep the session | B3 |
 | B4 | Keep the screen awake while recording | Step 2 |
@@ -108,5 +108,5 @@ Status: **Done**, **Partial**, **To do**. Ticket numbers match `docs/HANDOFF.md`
 ## Open questions
 
 - The epoch labelling plan for training data.
-- EAS or local build for B1.
+- B1 build: EAS chosen; needs an Expo account login on the laptop.
 - Bluetooth UUIDs and the firmware debounce window.

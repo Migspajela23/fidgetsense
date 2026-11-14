@@ -33,7 +33,7 @@ Simulated device ──────► DataSource ──► DeviceProvider ─�
 src/
   app/            Routes. Every file is a screen; _layout.tsx is the tab navigator.
     _layout.tsx   Fonts, DeviceProvider, tabs, header, launch notice
-    connect.tsx   Paired devices and connecting (hidden from the tab bar)
+    connect.tsx   Finding nearby devices and connecting (hidden from the tab bar)
     index.tsx     Monitor, tab label "Live"
     sessions.tsx  Session history, tab label "Log"
     share.tsx     Report, tab label "Export"
@@ -57,7 +57,7 @@ Non-route code stays out of `src/app/`. The `ios/` and `android/` folders are ge
 
 ## Data flow
 
-1. Connect calls `DataSource.listPairedDevices()` and shows the result.
+1. Connect calls `DataSource.discover()` and lists each device found, or shows why it can't look (Bluetooth off, permission refused, unsupported). Scanning stops after 15 s; Scan again and Try again restart it.
 2. Tapping a device calls `DeviceProvider.connect()`, which starts recording a session and calls `DataSource.connect()` with a listener.
 3. Each `onEpoch` updates the latest epoch, adds `round(meanCF × 5)` to total clicks, and appends the epoch to the session with the phone's time.
 4. `onDisconnect` ends the session and resets to idle with a notice that says whether the session was saved. Monitor redirects to Connect.
@@ -101,7 +101,7 @@ Export shows the session given by its `session` route parameter, or the latest o
 | 4 | **Done.** A `Classifier` interface with contract tests (Seam 2), in `src/data/classifier.ts`. The provisional 1.5× rule implements it, and the Random Forest replaces it in Step 2. Calibration and labelling follow the definitions in `SCHEMA.md`. |
 | 5 | **Done.** `DeviceProvider` keeps the current session's epochs in state as `sessionEpochs`, and `LiveFrequencyChart` draws the last 36 of them. |
 | 6 | **Done.** The report reads a real session, with the baseline stored on the session for the Stressed line. |
-| B1 | EAS development build, Android Bluetooth permissions, real paired-device list. |
+| B1 | **Done in code.** `bleDataSource.ts` scans with `react-native-ble-plx` after asking Android permissions; `defaultDataSource.ts` uses it next to the simulator on Android builds (`combinedDataSource.ts`). Connecting to a real device fails with a clear message until B2. |
 | B2 | A Bluetooth `DataSource` using `react-native-ble-plx`: decodes the payload, timestamps with the phone clock, records gaps and restarts. |
 | B3 | A 30 s reconnect inside the Bluetooth source or provider, keeping the session going. |
 

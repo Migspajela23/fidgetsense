@@ -29,7 +29,7 @@ It is an undergraduate Computer Engineering thesis project at Lyceum of the Phil
 - **Two stress labels:** Relaxed and Stressed. The Figma brief's 0–100 score, three stages and patient code were dropped. A session summary can also read "Mixed" or "Calibration only".
 - **The current rule is provisional.** The first 60 s of a session is a baseline, then an epoch at 1.5× baseline CF or more is Stressed. The 1.5× threshold is arbitrary, and "Provisional — not a trained model" must always be shown on Monitor. A Random Forest replaces the rule later.
 - **Reports don't identify the device.** They use a random device label, not the Bluetooth MAC address.
-- **Pairing happens in Android Bluetooth settings**, not inside the app.
+- **The app finds the device by scanning**, and Android pairs it the first time the app reads it. The Bluetooth library can't list devices paired in Android settings.
 - **The device measures; the app interprets.** The ESP32 sends computed epoch values over Bluetooth, as defined in `docs/ble-protocol.md`.
 - **Sessions record only while the app is open with the screen on.** Background recording is out of scope and a limitation for the paper.
 

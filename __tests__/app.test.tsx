@@ -21,7 +21,7 @@ describe('app shell', () => {
   it('opens on Connect and offers Live, Log and Export tabs', async () => {
     await renderApp(createScriptedDataSource());
 
-    expect(await screen.findByText('Pair FidgetSense in Bluetooth settings first')).toBeTruthy();
+    expect(await screen.findByText("Turn on Bluetooth and your FidgetSense. It appears below when it's nearby.")).toBeTruthy();
     expect(screen).toHavePathname('/connect');
     expect(await tab('Live')).toBeTruthy();
     expect(await tab('Log')).toBeTruthy();
@@ -53,7 +53,7 @@ describe('app shell', () => {
 
     await fireEvent.press(await tab('Live'));
 
-    expect(await screen.findByText('Paired devices')).toBeTruthy();
+    expect(await screen.findByText('Nearby devices')).toBeTruthy();
     expect(screen).toHavePathname('/connect');
   });
 });
