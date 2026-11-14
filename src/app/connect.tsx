@@ -4,10 +4,22 @@ import { use, useEffect, useState, type ComponentProps } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { Panel } from '@/components/Panel';
+import { ClockContext } from '@/data/ClockContext';
 import { DataSourceContext } from '@/data/DataSourceContext';
-import type { PairedDevice } from '@/data/dataSource';
+import type { DiscoveryProblem, NearbyDevice } from '@/data/dataSource';
 import { useDevice, type ConnectNotice } from '@/data/DeviceProvider';
+import { openBluetoothSettings } from '@/platform/bluetoothSettings';
 import { colors, fonts, radius } from '@/theme';
+
+/** How long one scan for nearby devices runs. */
+const SCAN_MS = 15_000;
+
+const problemText: Record<DiscoveryProblem, string> = {
+  'bluetooth-off': 'Bluetooth is off. Turn it on to find FidgetSense.',
+  'permission-denied': 'FidgetSense needs permission to find nearby devices.',
+  unsupported: "This phone doesn't support Bluetooth Low Energy.",
+  'scan-failed': "Couldn't search for devices. Wait a moment, then try again.",
+};
 
 const sessionText = {
   saved: 'Your session was saved to Log.',
@@ -25,7 +37,7 @@ function describe(notice: ConnectNotice): NoticeView {
   switch (notice.kind) {
     case 'connect-failed':
       return {
-        text: "Couldn't connect. Check that FidgetSense is on, then try again.",
+        text: notice.reason ?? "Couldn't connect. Check that FidgetSense is on, then try again.",
         tone: 'problem',
         icon: 'alert-circle-outline',
       };
@@ -51,18 +63,43 @@ function describe(notice: ConnectNotice): NoticeView {
 
 export default function ConnectScreen() {
   const source = use(DataSourceContext);
+  const clock = use(ClockContext);
   const { status, device, notice, connect } = useDevice();
-  const [paired, setPaired] = useState<PairedDevice[] | null>(null);
+  const [found, setFound] = useState<NearbyDevice[]>([]);
+  const [problem, setProblem] = useState<DiscoveryProblem | null>(null);
+  const [scanning, setScanning] = useState(true);
+  // Bumped to restart discovery: Try again, Scan again.
+  const [attempt, setAttempt] = useState(0);
+
+  const scanAgain = () => {
+    setFound([]);
+    setProblem(null);
+    setScanning(true);
+    setAttempt((current) => current + 1);
+  };
 
   useEffect(() => {
-    let current = true;
-    source.listPairedDevices().then((devices) => {
-      if (current) setPaired(devices);
+    const stopDiscovery = source.discover((event) => {
+      if (event.kind === 'problem') {
+        setProblem(event.problem);
+        return;
+      }
+      setProblem(null);
+      setFound((current) =>
+        current.some((item) => item.id === event.device.id) ? current : [...current, event.device],
+      );
+    });
+    // Scanning costs battery, so it stops after a while; the user can scan again.
+    const stopTimer = clock.every(SCAN_MS, () => {
+      stopTimer();
+      stopDiscovery();
+      setScanning(false);
     });
     return () => {
-      current = false;
+      stopTimer();
+      stopDiscovery();
     };
-  }, [source]);
+  }, [source, clock, attempt]);
 
   if (status === 'connected') return <Redirect href="/" />;
 
@@ -86,24 +123,38 @@ export default function ConnectScreen() {
       <Text style={styles.title} accessibilityRole="header">
         Connect device
       </Text>
-      <Text style={styles.instruction}>Pair FidgetSense in Bluetooth settings first</Text>
+      <Text style={styles.instruction}>{"Turn on Bluetooth and your FidgetSense. It appears below when it's nearby."}</Text>
 
-      {/* Does nothing in the browser build. Step 2 opens Android's Bluetooth settings. */}
+      {/* Does nothing on the web or iPhone. */}
       <Pressable
         style={({ pressed }) => [styles.settingsButton, pressed && styles.settingsButtonPressed]}
         accessibilityRole="button"
         accessibilityLabel="Open Bluetooth settings"
-        onPress={() => {}}>
+        onPress={openBluetoothSettings}>
         <Text style={styles.settingsButtonText}>Open Bluetooth settings</Text>
       </Pressable>
 
       <Text style={styles.sectionTitle} accessibilityRole="header">
-        Paired devices
+        Nearby devices
       </Text>
-      {paired?.length === 0 && <Text style={styles.hint}>No paired devices found.</Text>}
-      {paired && paired.length > 0 && (
+      {problem && <Text style={styles.hint}>{problemText[problem]}</Text>}
+      {problem && problem !== 'unsupported' && (
+        <Pressable
+          style={({ pressed }) => [styles.secondaryButton, pressed && styles.devicePressed]}
+          accessibilityRole="button"
+          accessibilityLabel="Try again"
+          onPress={scanAgain}>
+          <Text style={styles.secondaryButtonText}>Try again</Text>
+        </Pressable>
+      )}
+      {!problem && found.length === 0 && (
+        <Text style={styles.hint}>
+          {scanning ? 'Looking for FidgetSense…' : 'No FidgetSense found nearby.'}
+        </Text>
+      )}
+      {found.length > 0 && (
         <Panel style={styles.list}>
-          {paired.map((item, index) => (
+          {found.map((item, index) => (
             <Pressable
               key={item.id}
               style={({ pressed }) => [
@@ -124,6 +175,15 @@ export default function ConnectScreen() {
             </Pressable>
           ))}
         </Panel>
+      )}
+      {!scanning && !problem && (
+        <Pressable
+          style={({ pressed }) => [styles.secondaryButton, pressed && styles.devicePressed]}
+          accessibilityRole="button"
+          accessibilityLabel="Scan again"
+          onPress={scanAgain}>
+          <Text style={styles.secondaryButtonText}>Scan again</Text>
+        </Pressable>
       )}
     </ScrollView>
   );
@@ -190,6 +250,20 @@ const styles = StyleSheet.create({
     fontFamily: fonts.semibold,
     fontSize: 16,
     color: colors.onPine,
+  },
+  secondaryButton: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    minHeight: 48,
+    borderWidth: 1,
+    borderColor: colors.line,
+    borderRadius: radius.control,
+    backgroundColor: colors.surface,
+  },
+  secondaryButtonText: {
+    fontFamily: fonts.semibold,
+    fontSize: 15,
+    color: colors.ink,
   },
   sectionTitle: {
     marginTop: 32,

@@ -16,7 +16,8 @@ Sources used: the manuscript `Smart-Tactile-Fidget-Device-REVISED-3-21.docx`, an
 | Stress labels | **Two labels: Relaxed / Stressed** (the manuscript had three; it needs revising) |
 | Training data collection | Over **USB serial to a laptop**: firmware "study mode" prints raw keypress timestamps plus the 5 s feature vectors, and a Python logger tags each phase. The app is **not** a data collection tool. |
 | Backend / login | None. No accounts, no cloud. A login screen was considered and rejected. |
-| Pairing (Step 2) | Through **Android Bluetooth Settings**, so the firmware must enable BLE security/bonding |
+| Pairing (Step 2) | **Changed 14 Nov 2026:** the app **scans** for nearby devices advertising the FidgetSense service, and Android shows its own pair prompt on first read. `react-native-ble-plx` can't list devices paired in Android settings. The firmware still needs bonding. |
+| Development build | **EAS**, `development` profile in `eas.json`, Android package `com.fidgetsense.app`. |
 | Bluetooth timing | Built **after tickets 3–6**, as tickets B1–B3. Tickets 3–6 stay on the simulated device. |
 | Bluetooth platform | **Android only.** iPhone is enabled only for trying the UI. |
 | Firmware | Tracked **separately** from the app tickets. The device computes the epoch values; USB study mode stays. |
@@ -37,7 +38,7 @@ Sources used: the manuscript `Smart-Tactile-Fidget-Device-REVISED-3-21.docx`, an
 - **No sample data.** Log and Export show real sessions only, with empty states when there are none.
 - **No demo speed-up control.** Sessions run in real time.
 - **Sessions are in memory only.** A page refresh clears them (the user declined local storage).
-- **Connect screen:** "Pair FidgetSense in Bluetooth settings first", an Open Bluetooth settings button (no-op on web), and a list of paired devices (simulated).
+- **Connect screen:** "Turn on Bluetooth and your FidgetSense…", an Open Bluetooth settings button (Android only), and the devices found nearby. The simulator always appears; real devices appear on Android development builds.
 - **Session lifecycle:** starts automatically on connect. Ends on disconnect **or** when the user taps End session. Sessions under 30 s are discarded.
 - **Provisional rule** (behind a `Classifier` interface so the Random Forest can replace it later):
   1. First 60 s = baseline; the label shows "Calibrating…".
@@ -87,7 +88,7 @@ None of tickets 3–6 includes sending data from the ESP32.
 
 ### Step 2: real Bluetooth, Android only
 
-- **B1. Development build and pairing.** Blocked by: 6. An EAS development build (Expo Go can't load `react-native-ble-plx`), Android Bluetooth permissions, the real paired-device list filtered to `FidgetSense…`, and a working Open Bluetooth settings button.
+- **B1. Development build and pairing.** Blocked by: 6. An EAS development build (Expo Go can't load `react-native-ble-plx`), Android Bluetooth permissions, the real paired-device list filtered to `FidgetSense…`, and a working Open Bluetooth settings button. **DONE in code (scanning instead of a paired list); the EAS build and a phone test are still to do.** To make the development build: `npx eas-cli@latest login`, then `npx eas-cli@latest build --profile development --platform android`, and install the APK from the link EAS gives. Then run `npx expo start` and open the project in that app instead of Expo Go.
 - **B2. Real data.** Blocked by: B1. A Bluetooth `DataSource` that replaces the simulator: decodes the 20-byte payload, treats NaN as no IPI, timestamps with the phone's clock, records gaps and device restarts. Tested with decoder unit tests, then nRF Connect on a second phone, then the real ESP32.
 - **B3. Reconnecting.** Blocked by: B2. Retry for 30 s after a drop and keep the same session if it reconnects.
 
@@ -132,10 +133,10 @@ Gotchas found:
 
 - Answer the Random Forest questions: keep RF with logistic regression and 1.5× rule baselines, leave-one-participant-out evaluation, baseline-relative features, one offline-trained model in the app, and study size.
 - Confirm the epoch labelling plan: baseline phase = Relaxed, both stress-induction phases = Stressed, VAS used only as a check.
-- Choose how B1 is built: EAS (recommended, needs a free Expo account) or locally with Android Studio.
+- Make the EAS development build and test B1 on a phone: scanning, the permission prompts, Bluetooth off, and the settings button.
 - Assign the Bluetooth service and characteristic UUIDs, and the firmware debounce window.
 - Revisit the low-baseline rule: after a slow start, the baseline sits just above 20 clicks/min, so normal clicking can then read as Stressed (see `SCHEMA.md`).
-- Step 1 is complete. Next: flash and test the firmware, then **B1** (choose EAS or a local build first).
+- Next: make the development build, flash the firmware, then **B2** (read real data).
 
 ## Working preferences
 

@@ -13,7 +13,7 @@ import type { Classification, SessionClassifier } from './classifier';
 import { ClassifierContext } from './ClassifierContext';
 import { ClockContext } from './ClockContext';
 import { DataSourceContext } from './DataSourceContext';
-import type { Connection, Epoch, PairedDevice } from './dataSource';
+import { DeviceError, type Connection, type Epoch, type NearbyDevice } from './dataSource';
 import {
   clicksIn,
   MIN_SESSION_MS,
@@ -29,11 +29,12 @@ export type SessionOutcome = 'saved' | 'too-short' | 'none';
 export type ConnectNotice =
   | { kind: 'disconnected'; session: SessionOutcome }
   | { kind: 'ended'; session: SessionOutcome }
-  | { kind: 'connect-failed' };
+  /** `reason` is a message written for the user, when the source gave one. */
+  | { kind: 'connect-failed'; reason?: string };
 
 type DeviceState = {
   status: 'idle' | 'connecting' | 'connected';
-  device: PairedDevice | null;
+  device: NearbyDevice | null;
   latestEpoch: Epoch | null;
   /** The classifier's result for the latest epoch; null until the first reading. */
   latestClassification: Classification | null;
@@ -64,7 +65,7 @@ type RecordingSession = {
 type DeviceContextValue = DeviceState & {
   /** Saved sessions, newest first. In memory only: a reload clears them. */
   sessions: Session[];
-  connect(device: PairedDevice): Promise<void>;
+  connect(device: NearbyDevice): Promise<void>;
   /** Disconnects and ends the current session, saving it if it lasted 30 s or more. */
   endSession(): void;
 };
@@ -109,7 +110,7 @@ export function DeviceProvider({ children }: PropsWithChildren) {
   );
 
   const connect = useCallback(
-    async (device: PairedDevice) => {
+    async (device: NearbyDevice) => {
       setState({ ...idle, status: 'connecting', device });
       recording.current = {
         deviceLabel: randomDeviceLabel(),
@@ -150,9 +151,10 @@ export function DeviceProvider({ children }: PropsWithChildren) {
         setState((current) =>
           current.status === 'connecting' ? { ...current, status: 'connected' } : current,
         );
-      } catch {
+      } catch (error) {
         recording.current = null;
-        setState({ ...idle, notice: { kind: 'connect-failed' } });
+        const reason = error instanceof DeviceError ? error.message : undefined;
+        setState({ ...idle, notice: { kind: 'connect-failed', reason } });
       }
     },
     [source, clock, classifier, finishSession],
