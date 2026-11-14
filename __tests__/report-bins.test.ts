@@ -9,6 +9,8 @@ const epoch = (label: EpochLabel, meanCF = 1): SessionEpoch => ({
   ipiCV: 0.1,
   receivedAt: 0,
   label,
+  gapBefore: 0,
+  restartBefore: false,
 });
 
 const times = (count: number, label: EpochLabel, meanCF?: number) =>

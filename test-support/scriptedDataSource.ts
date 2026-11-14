@@ -12,6 +12,8 @@ export const scriptedDevice: NearbyDevice = { id: 'scripted-1', name: 'FidgetSen
 /** A data source whose every event is triggered by the test. */
 export function createScriptedDataSource(devices: NearbyDevice[] = [scriptedDevice]) {
   let listener: DeviceListener | null = null;
+  // Counts up like the device does, unless a test sets epochSeq itself.
+  let nextEpochSeq = 1;
   let discoveryListener: ((event: DiscoveryEvent) => void) | null = null;
   let nextConnectError: Error | null = null;
 
@@ -49,8 +51,10 @@ export function createScriptedDataSource(devices: NearbyDevice[] = [scriptedDevi
       };
     },
     emitEpoch(epoch) {
+      const epochSeq = epoch.epochSeq ?? nextEpochSeq;
+      nextEpochSeq = epochSeq + 1;
       listener?.onEpoch({
-        epochSeq: 1,
+        epochSeq,
         meanCF: 1,
         meanIPI_ms: 1000,
         ipiSD_ms: 200,

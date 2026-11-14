@@ -102,7 +102,7 @@ Export shows the session given by its `session` route parameter, or the latest o
 | 5 | **Done.** `DeviceProvider` keeps the current session's epochs in state as `sessionEpochs`, and `LiveFrequencyChart` draws the last 36 of them. |
 | 6 | **Done.** The report reads a real session, with the baseline stored on the session for the Stressed line. |
 | B1 | **Done in code.** `bleDataSource.ts` scans with `react-native-ble-plx` after asking Android permissions; `defaultDataSource.ts` uses it next to the simulator on Android builds (`combinedDataSource.ts`). Connecting to a real device fails with a clear message until B2. |
-| B2 | A Bluetooth `DataSource` using `react-native-ble-plx`: decodes the payload, timestamps with the phone clock, records gaps and restarts. |
+| B2 | **Done in code.** `bleDataSource.ts` connects, reads the characteristic once so Android pairs (retrying while the pair prompt is up), subscribes to notifications and decodes them with `decodeEpochPayload()` in `bleProtocol.ts`. `DeviceProvider` marks gaps and restarts on each epoch from `epoch_seq`; the live graph breaks at gaps and the report lists missed readings and restarts. |
 | B3 | A 30 s reconnect inside the Bluetooth source or provider, keeping the session going. |
 
 Also planned for Step 2: `expo-sqlite` for storing sessions, `expo-print` and `expo-sharing` for the report, and `expo-keep-awake` while recording.

@@ -30,19 +30,40 @@ type Props = {
   totalClicks: number;
 };
 
-function describe(points: number[], baseline: number | null, threshold: number | null) {
+function describe(
+  points: number[],
+  baseline: number | null,
+  threshold: number | null,
+  missed: number,
+) {
   if (points.length < 2) return 'Click frequency graph: waiting for two readings.';
   const span = formatDuration(points.length * EPOCH_SECONDS * 1000);
-  const summary = `Click frequency graph, last ${span}: now ${points.at(-1)} clicks/min, lowest ${Math.min(...points)}, highest ${Math.max(...points)}.`;
-  return baseline === null
-    ? summary
-    : `${summary} Baseline ${baseline} clicks/min; Stressed from ${threshold}.`;
+  let text = `Click frequency graph, last ${span}: now ${points.at(-1)} clicks/min, lowest ${Math.min(...points)}, highest ${Math.max(...points)}.`;
+  if (baseline !== null) text += ` Baseline ${baseline} clicks/min; Stressed from ${threshold}.`;
+  if (missed > 0) text += ` ${missed} missed ${missed === 1 ? 'reading' : 'readings'}.`;
+  return text;
+}
+
+/** Index ranges of the line, split wherever readings were missed, so the line breaks there. */
+function segments(epochs: SessionEpoch[]) {
+  const ranges: [number, number][] = [];
+  let start = 0;
+  epochs.forEach((epoch, index) => {
+    if (index > 0 && epoch.gapBefore > 0) {
+      ranges.push([start, index - 1]);
+      start = index;
+    }
+  });
+  ranges.push([start, epochs.length - 1]);
+  return ranges;
 }
 
 /** Click frequency over the last 3 minutes of the session, with the baseline and Stressed lines. */
 export function LiveFrequencyChart({ epochs, baselineCF, totalClicks }: Props) {
   const [width, setWidth] = useState(0);
-  const points = epochs.slice(-LIVE_WINDOW_EPOCHS).map((epoch) => perMinute(epoch.meanCF));
+  const window = epochs.slice(-LIVE_WINDOW_EPOCHS);
+  const points = window.map((epoch) => perMinute(epoch.meanCF));
+  const missed = window.reduce((sum, epoch) => sum + epoch.gapBefore, 0);
   const baseline = baselineCF === null ? null : perMinute(baselineCF);
   const threshold = baselineCF === null ? null : perMinute(baselineCF * STRESSED_RATIO);
 
@@ -67,7 +88,7 @@ export function LiveFrequencyChart({ epochs, baselineCF, totalClicks }: Props) {
       <View
         style={styles.chart}
         accessible
-        accessibilityLabel={describe(points, baseline, threshold)}
+        accessibilityLabel={describe(points, baseline, threshold, missed)}
         onLayout={(event) => setWidth(event.nativeEvent.layout.width)}>
         {ready && width > 0 && (
           <>
@@ -95,14 +116,20 @@ export function LiveFrequencyChart({ epochs, baselineCF, totalClicks }: Props) {
                   strokeDasharray="4 4"
                 />
               )}
-              <Polyline
-                points={points.map((value, index) => `${x(index)},${y(value)}`).join(' ')}
-                fill="none"
-                stroke={colors.pine}
-                strokeWidth={2}
-                strokeLinejoin="round"
-                strokeLinecap="round"
-              />
+              {segments(window).map(([from, to]) => (
+                <Polyline
+                  key={from}
+                  points={points
+                    .slice(from, to + 1)
+                    .map((value, offset) => `${x(from + offset)},${y(value)}`)
+                    .join(' ')}
+                  fill="none"
+                  stroke={colors.pine}
+                  strokeWidth={2}
+                  strokeLinejoin="round"
+                  strokeLinecap="round"
+                />
+              ))}
               <Circle
                 cx={x(points.length - 1)}
                 cy={y(points.at(-1) ?? 0)}

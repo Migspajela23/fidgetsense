@@ -11,7 +11,7 @@ Show an adult with ADHD, while they fidget with the FidgetSense device, whether 
 | Release | Scope | Status |
 | --- | --- | --- |
 | Step 1: UI MVP | All screens on a simulated device, for the thesis progress check | Done: tickets 1–6 |
-| Step 2: real device | Bluetooth (B1–B3), session storage, report export, Random Forest | B1 built, not yet run on a phone |
+| Step 2: real device | Bluetooth (B1–B3), session storage, report export, Random Forest | B1 and B2 built, not yet run on a phone |
 
 ## Requirements
 
@@ -83,7 +83,7 @@ Status: **Done**, **Partial**, **To do**. Ticket numbers match `docs/HANDOFF.md`
 | ID | Requirement | Ticket |
 | --- | --- | --- |
 | B1 | Development build config, Bluetooth permissions, scanning for real devices, working settings button | Built; the build itself and a phone test are still to do |
-| B2 | Read the 20-byte payload, handle NaN, gaps and device restarts | B2 |
+| B2 | Read the 20-byte payload, handle NaN, gaps and device restarts; show missed readings and restarts in the report | Built; untested on a phone or with the real device |
 | B3 | Reconnect for 30 s and keep the session | B3 |
 | B4 | Keep the screen awake while recording | Step 2 |
 | B5 | Store sessions on the phone | Step 2 |

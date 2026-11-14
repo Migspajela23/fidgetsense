@@ -18,6 +18,7 @@ import {
   clicksIn,
   MIN_SESSION_MS,
   randomDeviceLabel,
+  sequenceChange,
   type Session,
   type SessionEpoch,
 } from './session';
@@ -126,7 +127,12 @@ export function DeviceProvider({ children }: PropsWithChildren) {
             const classification = session ? session.classifier.classify(epoch) : null;
             const sessionEpoch: SessionEpoch | null =
               session && classification
-                ? { ...epoch, receivedAt: clock.now(), label: classification.label }
+                ? {
+                    ...epoch,
+                    receivedAt: clock.now(),
+                    label: classification.label,
+                    ...sequenceChange(session.epochs.at(-1)?.epochSeq ?? null, epoch.epochSeq),
+                  }
                 : null;
             if (session && sessionEpoch) session.epochs.push(sessionEpoch);
             if (session && classification && classification.label !== 'Calibrating') {

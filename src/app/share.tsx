@@ -7,7 +7,15 @@ import { Panel } from '@/components/Panel';
 import { ClickFrequencyBars, StressTimeline } from '@/components/SessionCharts';
 import { StressLabelTag } from '@/components/StressLabelTag';
 import { useDevice } from '@/data/DeviceProvider';
-import { predominantLabel, reportBins, sessionDuration, timeRelaxed } from '@/data/session';
+import { EPOCH_SECONDS } from '@/data/dataSource';
+import {
+  deviceRestarts,
+  missedEpochs,
+  predominantLabel,
+  reportBins,
+  sessionDuration,
+  timeRelaxed,
+} from '@/data/session';
 import { colors, fonts, radius } from '@/theme';
 
 type FactProps = {
@@ -58,6 +66,9 @@ export default function ShareScreen() {
   const duration = formatDuration(sessionDuration(session));
   const label = predominantLabel(session.epochs);
   const { bins, binSeconds } = reportBins(session.epochs);
+  const missed = missedEpochs(session.epochs);
+  const missedText = `${missed} (${formatDuration(missed * EPOCH_SECONDS * 1000)})`;
+  const restarts = deviceRestarts(session.epochs);
 
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
@@ -91,6 +102,17 @@ export default function ShareScreen() {
         <Fact label="Time Relaxed" spoken={relaxed === NO_READING ? 'no reading' : relaxed}>
           <Text style={styles.factValue}>{relaxed}</Text>
         </Fact>
+        {/* Shown only when they happened, so a clean recording stays short. */}
+        {missed > 0 && (
+          <Fact label="Missed readings" spoken={missedText}>
+            <Text style={styles.factValue}>{missedText}</Text>
+          </Fact>
+        )}
+        {restarts > 0 && (
+          <Fact label="Device restarts" spoken={String(restarts)}>
+            <Text style={styles.factValue}>{restarts}</Text>
+          </Fact>
+        )}
       </Panel>
 
       {/* Does nothing yet. Step 2 exports the report with expo-print and expo-sharing. */}
