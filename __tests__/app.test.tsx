@@ -43,12 +43,7 @@ describe('app shell', () => {
 
     await fireEvent.press(await tab('Export'));
 
-    expect(await screen.findByText('Sample data')).toBeTruthy();
-    expect(screen.getByText('S-0006')).toBeTruthy();
-    expect(screen.getByText('Device K7QX')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Share report' })).toBeTruthy();
-    expect(screen.getByText('Stress timeline')).toBeTruthy();
-    expect(screen.getByText('Click frequency')).toBeTruthy();
+    expect(await screen.findByText('No sessions to report yet.')).toBeTruthy();
     expect(screen).toHavePathname('/share');
   });
 

@@ -1,16 +1,30 @@
+import { router, useLocalSearchParams } from 'expo-router';
 import type { ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { formatDuration, formatStart, NO_READING } from '@/components/format';
 import { Panel } from '@/components/Panel';
-import { SampleDataTag } from '@/components/SampleDataTag';
 import { ClickFrequencyBars, StressTimeline } from '@/components/SessionCharts';
 import { StressLabelTag } from '@/components/StressLabelTag';
-import { samplePredominantLabel, sampleReport, sampleThreshold } from '@/data/sampleReport';
+import { useDevice } from '@/data/DeviceProvider';
+import { predominantLabel, reportBins, sessionDuration, timeRelaxed } from '@/data/session';
 import { colors, fonts, radius } from '@/theme';
 
-function Fact({ label, first, children }: { label: string; first?: boolean; children: ReactNode }) {
+type FactProps = {
+  label: string;
+  /** What a screen reader says for the value. */
+  spoken: string;
+  first?: boolean;
+  children: ReactNode;
+};
+
+/** One row of the report, read out as "Label: value". */
+function Fact({ label, spoken, first, children }: FactProps) {
   return (
-    <View style={[styles.fact, !first && styles.factDivider]}>
+    <View
+      style={[styles.fact, !first && styles.factDivider]}
+      accessible
+      accessibilityLabel={`${label}: ${spoken}`}>
       <Text style={styles.factLabel}>{label}</Text>
       {children}
     </View>
@@ -18,28 +32,64 @@ function Fact({ label, first, children }: { label: string; first?: boolean; chil
 }
 
 export default function ShareScreen() {
-  const { session, deviceLabel, minutes } = sampleReport;
+  const { sessions } = useDevice();
+  const params = useLocalSearchParams<{ session?: string }>();
+  const latest = sessions[0];
+  const session = sessions.find((saved) => saved.id === params.session) ?? latest;
+
+  if (!session) {
+    return (
+      <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
+        <Text style={styles.title} accessibilityRole="header">
+          Report
+        </Text>
+        <Panel style={styles.empty}>
+          <Text style={styles.emptyTitle}>No sessions to report yet.</Text>
+          <Text style={styles.emptyText}>
+            Record a session of 30 seconds or more, and its report appears here.
+          </Text>
+        </Panel>
+      </ScrollView>
+    );
+  }
+
+  const relaxedShare = timeRelaxed([session]);
+  const relaxed = Number.isNaN(relaxedShare) ? NO_READING : `${Math.round(relaxedShare * 100)}%`;
+  const duration = formatDuration(sessionDuration(session));
+  const label = predominantLabel(session.epochs);
+  const { bins, binSeconds } = reportBins(session.epochs);
 
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
       <Text style={styles.title} accessibilityRole="header">
         Report
       </Text>
-      <Text style={styles.subtitle}>{`${session.date} · ${session.start}`}</Text>
-      <SampleDataTag />
+      <Text style={styles.subtitle}>{formatStart(session.startedAt)}</Text>
+      {session !== latest && (
+        <Pressable
+          style={({ pressed }) => [styles.link, pressed && styles.linkPressed]}
+          accessibilityRole="button"
+          accessibilityLabel="Show the latest session"
+          onPress={() => router.setParams({ session: latest.id })}>
+          <Text style={styles.linkText}>Show the latest session</Text>
+        </Pressable>
+      )}
 
       <Panel>
-        <Fact label="Session ID" first>
+        <Fact label="Session ID" spoken={session.id} first>
           <Text style={styles.factValue}>{session.id}</Text>
         </Fact>
-        <Fact label="Device">
-          <Text style={styles.factValue}>{deviceLabel}</Text>
+        <Fact label="Device" spoken={session.deviceLabel}>
+          <Text style={styles.factValue}>{session.deviceLabel}</Text>
         </Fact>
-        <Fact label="Duration">
-          <Text style={styles.factValue}>{`${session.durationMinutes} min`}</Text>
+        <Fact label="Duration" spoken={duration}>
+          <Text style={styles.factValue}>{duration}</Text>
         </Fact>
-        <Fact label="Predominant label">
-          <StressLabelTag label={samplePredominantLabel} />
+        <Fact label="Predominant label" spoken={label}>
+          <StressLabelTag label={label} />
+        </Fact>
+        <Fact label="Time Relaxed" spoken={relaxed === NO_READING ? 'no reading' : relaxed}>
+          <Text style={styles.factValue}>{relaxed}</Text>
         </Fact>
       </Panel>
 
@@ -51,9 +101,14 @@ export default function ShareScreen() {
         onPress={() => {}}>
         <Text style={styles.shareButtonText}>Share report</Text>
       </Pressable>
+      <Text style={styles.shareNote}>Sharing comes with the version for the real device.</Text>
 
-      <StressTimeline minutes={minutes} />
-      <ClickFrequencyBars minutes={minutes} threshold={sampleThreshold} />
+      {bins.length > 0 && (
+        <>
+          <StressTimeline bins={bins} binSeconds={binSeconds} />
+          <ClickFrequencyBars bins={bins} binSeconds={binSeconds} baselineCF={session.baselineCF} />
+        </>
+      )}
 
       <Text style={styles.footnote}>
         Provisional — not a trained model. Not a diagnostic output.
@@ -80,6 +135,35 @@ const styles = StyleSheet.create({
     marginTop: -10,
     fontFamily: fonts.regular,
     fontSize: 15,
+    color: colors.muted,
+  },
+  link: {
+    alignSelf: 'flex-start',
+    minHeight: 32,
+    justifyContent: 'center',
+  },
+  linkPressed: {
+    opacity: 0.6,
+  },
+  linkText: {
+    fontFamily: fonts.medium,
+    fontSize: 14,
+    color: colors.pine,
+    textDecorationLine: 'underline',
+  },
+  empty: {
+    gap: 6,
+    padding: 16,
+  },
+  emptyTitle: {
+    fontFamily: fonts.medium,
+    fontSize: 16,
+    color: colors.ink,
+  },
+  emptyText: {
+    fontFamily: fonts.regular,
+    fontSize: 14,
+    lineHeight: 20,
     color: colors.muted,
   },
   fact: {
@@ -118,6 +202,13 @@ const styles = StyleSheet.create({
     fontFamily: fonts.semibold,
     fontSize: 16,
     color: colors.onPine,
+  },
+  shareNote: {
+    marginTop: -6,
+    textAlign: 'center',
+    fontFamily: fonts.regular,
+    fontSize: 13,
+    color: colors.muted,
   },
   footnote: {
     fontFamily: fonts.regular,

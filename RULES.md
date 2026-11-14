@@ -33,7 +33,7 @@ Rules for anyone changing this repo, people or agents. Expo-specific guidance is
 
 - Stress state is never shown by colour alone: always an icon and text, or a chart legend.
 - The provisional rule is always labelled as provisional.
-- Sample data is always tagged "Sample data" and kept in `src/data/sampleReport.ts`.
+- Any sample data must be tagged "Sample data" and kept in one file under `src/data/`. None is in the app now.
 - Reports use a random device label, never the MAC address or the advertised name.
 - No accounts, backend, analytics or network calls in the app.
 - The Bluetooth payload follows `docs/ble-protocol.md`. Change it only together with the firmware.

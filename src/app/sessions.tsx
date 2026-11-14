@@ -1,4 +1,5 @@
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { router } from 'expo-router';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { formatDuration, formatIPI, formatStart, NO_READING } from '@/components/format';
 import { Panel } from '@/components/Panel';
@@ -33,10 +34,16 @@ function SessionRow({ session, first }: { session: Session; first: boolean }) {
   const label = predominantLabel(session.epochs);
 
   return (
-    <View
-      style={[styles.session, !first && styles.sessionDivider]}
-      accessible
-      accessibilityLabel={`Session ${session.id}, ${start}, ${duration}, average interval ${spokenIPI}, ${clicks} clicks, ${label}`}>
+    <Pressable
+      style={({ pressed }) => [
+        styles.session,
+        !first && styles.sessionDivider,
+        pressed && styles.sessionPressed,
+      ]}
+      accessibilityRole="button"
+      accessibilityLabel={`Session ${session.id}, ${start}, ${duration}, average interval ${spokenIPI}, ${clicks} clicks, ${label}`}
+      accessibilityHint="Opens its report"
+      onPress={() => router.navigate({ pathname: '/share', params: { session: session.id } })}>
       <View style={styles.sessionHeading}>
         <Text style={styles.sessionDate}>{start}</Text>
         <StressLabelTag label={label} />
@@ -46,7 +53,7 @@ function SessionRow({ session, first }: { session: Session; first: boolean }) {
         <Stat label="Avg IPI" value={ipi} />
         <Stat label="Clicks" value={clicks.toLocaleString('en-US')} />
       </View>
-    </View>
+    </Pressable>
   );
 }
 
@@ -136,6 +143,9 @@ const styles = StyleSheet.create({
   sessionDivider: {
     borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: colors.line,
+  },
+  sessionPressed: {
+    backgroundColor: colors.paper,
   },
   sessionHeading: {
     flexDirection: 'row',
