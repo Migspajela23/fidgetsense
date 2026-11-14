@@ -87,9 +87,14 @@ Sessions shorter than 30 s (`MIN_SESSION_MS`) are discarded.
 
 ## Planned
 
-### `SessionEpoch` additions — B2
+### `SessionEpoch` gap fields — built in B2
 
-In B2, a forward jump in `epochSeq` adds gap entries counted per session, and a backward jump records a device restart.
+| Field | Type | Notes |
+| --- | --- | --- |
+| `gapBefore` | `number` | Readings missed just before this one: `epochSeq` jumped forward by more than 1. 0 for the first epoch of a session |
+| `restartBefore` | `boolean` | `epochSeq` went backwards just before this one, so the device restarted. Not counted as a gap |
+
+Missed epochs add no clicks and aren't labelled. The report shows "Missed readings" (count and time) and "Device restarts" only when they happened.
 
 ### Stress labels — `src/data/provisionalClassifier.ts` and `src/data/session.ts`, built in ticket 4
 

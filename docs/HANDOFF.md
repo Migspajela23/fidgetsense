@@ -89,7 +89,7 @@ None of tickets 3–6 includes sending data from the ESP32.
 ### Step 2: real Bluetooth, Android only
 
 - **B1. Development build and pairing.** Blocked by: 6. An EAS development build (Expo Go can't load `react-native-ble-plx`), Android Bluetooth permissions, the real paired-device list filtered to `FidgetSense…`, and a working Open Bluetooth settings button. **DONE in code (scanning instead of a paired list); the EAS build and a phone test are still to do.** To make the development build: `npx eas-cli@latest login`, then `npx eas-cli@latest build --profile development --platform android`, and install the APK from the link EAS gives. Then run `npx expo start` and open the project in that app instead of Expo Go.
-- **B2. Real data.** Blocked by: B1. A Bluetooth `DataSource` that replaces the simulator: decodes the 20-byte payload, treats NaN as no IPI, timestamps with the phone's clock, records gaps and device restarts. Tested with decoder unit tests, then nRF Connect on a second phone, then the real ESP32.
+- **B2. Real data.** Blocked by: B1. A Bluetooth `DataSource` that replaces the simulator: decodes the 20-byte payload, treats NaN as no IPI, timestamps with the phone's clock, records gaps and device restarts. Tested with decoder unit tests, then nRF Connect on a second phone, then the real ESP32. **DONE in code, with decoder and adapter tests;** nRF Connect and ESP32 testing still to do. Android pairs on the first read; the app retries that read up to 5 times, 2 s apart, while the pair prompt is showing.
 - **B3. Reconnecting.** Blocked by: B2. Retry for 30 s after a drop and keep the same session if it reconnects.
 
 The firmware side (Bluetooth service, bonding, payload, naming, debounce) is tracked separately and follows `docs/ble-protocol.md`.
@@ -136,7 +136,7 @@ Gotchas found:
 - Make the EAS development build and test B1 on a phone: scanning, the permission prompts, Bluetooth off, and the settings button.
 - Assign the Bluetooth service and characteristic UUIDs, and the firmware debounce window.
 - Revisit the low-baseline rule: after a slow start, the baseline sits just above 20 clicks/min, so normal clicking can then read as Stressed (see `SCHEMA.md`).
-- Next: make the development build, flash the firmware, then **B2** (read real data).
+- Next: make the development build, then test B1 and B2 with nRF Connect and the flashed ESP32. Then **B3** (reconnecting).
 
 ## Working preferences
 

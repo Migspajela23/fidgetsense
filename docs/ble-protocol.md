@@ -17,8 +17,10 @@ Agreed 12 Nov 2026. The app side is built in tickets B2 and B3 (see `HANDOFF.md`
 | Bluetooth | BLE 4.2 (ESP32-WROOM-32) |
 | Pairing | In Android Bluetooth settings, so the device must support bonding with BLE security |
 | Advertised name | `FidgetSense-XXXX`, where `XXXX` is unique per device, for example `FidgetSense-7F3A`. The suffix must **not** be derived from the Bluetooth MAC address, because reports must not identify the device. Assign it when flashing the firmware instead. |
-| Service | One custom service. UUID: **to be assigned** |
-| Characteristic | One notify characteristic in that service. UUID: **to be assigned** |
+| Service | One custom service. UUID: `750ab135-1c7b-4d03-83f6-53de289a5588` |
+| Characteristic | One notify characteristic in that service. UUID: `58485387-ab4c-405d-b25f-9358155dae8a`. Read requires an encrypted (paired) link |
+| Security | Bonding with "Just Works" pairing (no passkey, since the device has no screen or buttons for one), LE Secure Connections |
+| Advertising | Flags and the service UUID in the advertisement; the name in the scan response, because both don't fit in 31 bytes |
 | Platform | Android only for real Bluetooth |
 
 The app lists only paired devices whose name starts with `FidgetSense`.

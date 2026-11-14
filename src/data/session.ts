@@ -13,7 +13,27 @@ export const MIN_SESSION_MS = 30_000;
  * An epoch as kept in a session: the device's values, when the phone received them,
  * and the classifier's label.
  */
-export type SessionEpoch = Epoch & { receivedAt: number; label: EpochLabel };
+export type SessionEpoch = Epoch & {
+  receivedAt: number;
+  label: EpochLabel;
+  /** Readings missed just before this one: epoch_seq jumped forward by more than 1. */
+  gapBefore: number;
+  /** epoch_seq went backwards just before this one: the device restarted. Not a gap. */
+  restartBefore: boolean;
+};
+
+/** How this epoch's epoch_seq follows the previous one in the same session. */
+export function sequenceChange(previousSeq: number | null, epochSeq: number) {
+  if (previousSeq === null) return { gapBefore: 0, restartBefore: false };
+  if (epochSeq <= previousSeq) return { gapBefore: 0, restartBefore: true };
+  return { gapBefore: epochSeq - previousSeq - 1, restartBefore: false };
+}
+
+export const missedEpochs = (epochs: SessionEpoch[]) =>
+  epochs.reduce((sum, epoch) => sum + epoch.gapBefore, 0);
+
+export const deviceRestarts = (epochs: SessionEpoch[]) =>
+  epochs.filter((epoch) => epoch.restartBefore).length;
 
 export type Session = {
   id: string;
